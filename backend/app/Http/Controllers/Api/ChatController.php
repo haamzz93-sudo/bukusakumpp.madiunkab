@@ -98,9 +98,16 @@ class ChatController
         $response = $this->rag->search($query);
         if (!empty($response['answer'])) {
             $audioService = new AudioService();
-            $cleanQ = mb_strtolower(trim($query));
-            $queryKey = 'q_' . substr(md5($cleanQ), 0, 16);
-            $response['audio_url'] = $audioService->generateTts($response['answer'], 'id-ID-ArdiNeural', $queryKey);
+            
+            // Check pre-generated 81 SOP audio cache first (Zero Token, Zero ElevenLabs Cost)
+            $preGenAudio = $audioService->findPreGeneratedSopAudio($query, $response['source_items'] ?? []);
+            if (!empty($preGenAudio)) {
+                $response['audio_url'] = $preGenAudio;
+            } else {
+                $cleanQ = mb_strtolower(trim($query));
+                $queryKey = 'q_' . substr(md5($cleanQ), 0, 16);
+                $response['audio_url'] = $audioService->generateTts($response['answer'], 'id-ID-ArdiNeural', $queryKey);
+            }
         }
         echo json_encode($response);
     }
