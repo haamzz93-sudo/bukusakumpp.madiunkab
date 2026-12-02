@@ -1,4 +1,6 @@
 {
+    "elevenLabsApiKey": "",
+    "elevenLabsVoiceId": "",
     "geminiApiKey": "",
     "geminiModel": "gemini-3.1-flash-lite",
     "temperature": 0.2,

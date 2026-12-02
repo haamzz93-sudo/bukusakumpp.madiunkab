@@ -39,6 +39,74 @@ class AudioService
     }
 
     /**
+     * Check if inquiry matches a pre-generated SOP audio file (Zero token / Zero credit cost)
+     */
+    public function findPreGeneratedSopAudio(?string $query, ?array $sourceItems = []): ?string
+    {
+        $mapFile = __DIR__ . '/../../storage/sop_audio_map.json';
+        if (!file_exists($mapFile)) {
+            return null;
+        }
+
+        static $sopMap = null;
+        if ($sopMap === null) {
+            $sopMap = json_decode(file_get_contents($mapFile), true) ?: [];
+        }
+
+        if (empty($sopMap)) {
+            return null;
+        }
+
+        // 1. Check against source item names from RAG
+        if (!empty($sourceItems) && is_array($sourceItems)) {
+            foreach ($sourceItems as $src) {
+                $rawName = mb_strtolower(trim($src['name'] ?? ''));
+                $cleanName = preg_replace('/^(standar pelayanan|dokumen regulasi|izin|pelayanan|penerbitan)\s*:\s*/iu', '', $rawName);
+                $cleanName = trim($cleanName);
+
+                if (isset($sopMap[$cleanName])) {
+                    $item = $sopMap[$cleanName];
+                    $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
+                    if (file_exists($pubFile) && filesize($pubFile) > 1024) {
+                        return $item['audio_url'];
+                    }
+                }
+
+                // Check slug matches or title containment
+                foreach ($sopMap as $key => $item) {
+                    if (isset($item['title'])) {
+                        $itemTitle = mb_strtolower($item['title']);
+                        if (!empty($cleanName) && (str_contains($cleanName, $itemTitle) || str_contains($itemTitle, $cleanName))) {
+                            $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
+                            if (file_exists($pubFile) && filesize($pubFile) > 1024) {
+                                return $item['audio_url'];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Check query keywords against sopMap
+        if (!empty($query)) {
+            $qLower = mb_strtolower(trim($query));
+            foreach ($sopMap as $key => $item) {
+                if (isset($item['title'])) {
+                    $tLower = mb_strtolower($item['title']);
+                    if ($key === $qLower || $tLower === $qLower) {
+                        $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
+                        if (file_exists($pubFile) && filesize($pubFile) > 1024) {
+                            return $item['audio_url'];
+                        }
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Transcribe speech audio to Indonesian text via Gemini Multimodal API
      */
     public function transcribeAudio(string $audioBytes, string $mimeType = 'audio/webm'): ?string
@@ -141,7 +209,13 @@ class AudioService
             return "/api/audio/{$filename}";
         }
 
-        // 1. Try local/remote Voicebox AI engine (RTX 3050 CUDA local open-source voice cloning of Bupati Madiun)
+        // 1. Try ElevenLabs High-Fidelity Voice Cloning of Bapak Bupati Madiun (Real Human Executive Tone)
+        if ($this->tryGenerateElevenLabsSpeech($briefingText, $filePath)) {
+            @copy($filePath, $publicFilePath);
+            return "/api/audio/{$filename}";
+        }
+
+        // 2. Try local/remote Voicebox AI engine (RTX 3050 CUDA local open-source voice cloning of Bupati Madiun)
         if ($this->tryGenerateVoiceboxSpeech($briefingText, $filePath)) {
             @copy($filePath, $publicFilePath);
             return "/api/audio/{$filename}";
@@ -227,8 +301,24 @@ class AudioService
      */
     private function tryGenerateElevenLabsSpeech(string $text, string $filePath): bool
     {
-        $apiKey = getenv('ELEVENLABS_API_KEY') ?: ($_ENV['ELEVENLABS_API_KEY'] ?? '');
-        $voiceId = getenv('ELEVENLABS_VOICE_ID') ?: ($_ENV['ELEVENLABS_VOICE_ID'] ?? '');
+        $apiKey = getenv('ELEVENLABS_API_KEY') ?: ($_ENV['ELEVENLABS_API_KEY'] ?? ($_SERVER['ELEVENLABS_API_KEY'] ?? ''));
+        $voiceId = getenv('ELEVENLABS_VOICE_ID') ?: ($_ENV['ELEVENLABS_VOICE_ID'] ?? ($_SERVER['ELEVENLABS_VOICE_ID'] ?? ''));
+
+        if (empty($apiKey) || empty($voiceId)) {
+            $envFile = __DIR__ . '/../../.env';
+            if (file_exists($envFile)) {
+                $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+                foreach ($lines as $line) {
+                    $line = trim($line);
+                    if (empty($line) || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+                    [$k, $v] = explode('=', $line, 2);
+                    $k = trim($k);
+                    $v = trim($v, " \t\n\r\0\x0B\"'");
+                    if ($k === 'ELEVENLABS_API_KEY' && empty($apiKey)) $apiKey = $v;
+                    if ($k === 'ELEVENLABS_VOICE_ID' && empty($voiceId)) $voiceId = $v;
+                }
+            }
+        }
 
         $settingsFile = __DIR__ . '/../../storage/settings.json';
         if (file_exists($settingsFile)) {
