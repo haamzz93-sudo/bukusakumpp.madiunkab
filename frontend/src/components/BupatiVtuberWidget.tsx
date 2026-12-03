@@ -4,10 +4,62 @@ import { ZoomIn, ZoomOut, Minimize2, Move, AudioLines } from 'lucide-react';
 export const BupatiVtuberWidget: React.FC = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [isBlinking, setIsBlinking] = useState(false);
+  const [mouthFrame, setMouthFrame] = useState<0 | 1 | 2>(0);
   const [zoom, setZoom] = useState<number>(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 640) return 0.75;
     return 1.0;
   });
+
+  // Preload expression frames so lip-sync & blinking have zero flicker
+  useEffect(() => {
+    const frames = [
+      '/avatar/bupati_vtuber.png',
+      '/avatar/bupati_vtuber_talk1.png',
+      '/avatar/bupati_vtuber_talk2.png',
+      '/avatar/bupati_vtuber_blink.png',
+    ];
+    frames.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, []);
+
+  // Natural eye blink every 3.5 - 5 seconds
+  useEffect(() => {
+    let blinkTimeout: ReturnType<typeof setTimeout>;
+    let unblinkTimeout: ReturnType<typeof setTimeout>;
+    const scheduleBlink = () => {
+      const delay = 3200 + Math.random() * 2200;
+      blinkTimeout = setTimeout(() => {
+        setIsBlinking(true);
+        unblinkTimeout = setTimeout(() => {
+          setIsBlinking(false);
+          scheduleBlink();
+        }, 150);
+      }, delay);
+    };
+    scheduleBlink();
+    return () => {
+      clearTimeout(blinkTimeout);
+      clearTimeout(unblinkTimeout);
+    };
+  }, []);
+
+  // Natural lip-sync mouth movement while speaking
+  useEffect(() => {
+    if (!isSpeaking) {
+      setMouthFrame(0);
+      return;
+    }
+    const sequence: Array<0 | 1 | 2> = [1, 2, 1, 0, 2, 1, 2, 0];
+    let step = 0;
+    const interval = setInterval(() => {
+      step = (step + 1) % sequence.length;
+      setMouthFrame(sequence[step]);
+    }, 115);
+    return () => clearInterval(interval);
+  }, [isSpeaking]);
 
   // Position from bottom-left (stored as left, bottom so it stays anchored on resize)
   const [pos, setPos] = useState<{ left: number; bottom: number }>({ left: 16, bottom: 16 });
@@ -158,9 +210,21 @@ export const BupatiVtuberWidget: React.FC = () => {
           />
         )}
 
-        {/* Transparent PNG Character with VTuber Breathing / Speaking Animation */}
+        {/* Transparent PNG Character with VTuber Lip-Sync, Blinking & Speaking Motion */}
         <img
-          src="/avatar/bupati_vtuber.png"
+          src={
+            isSpeaking
+              ? mouthFrame === 2
+                ? '/avatar/bupati_vtuber_talk2.png'
+                : mouthFrame === 1
+                ? '/avatar/bupati_vtuber_talk1.png'
+                : isBlinking
+                ? '/avatar/bupati_vtuber_blink.png'
+                : '/avatar/bupati_vtuber.png'
+              : isBlinking
+              ? '/avatar/bupati_vtuber_blink.png'
+              : '/avatar/bupati_vtuber.png'
+          }
           alt="H. Hari Wuryanto — Bupati Madiun"
           draggable={false}
           className={`w-full h-auto object-contain transition-all duration-300 ${
