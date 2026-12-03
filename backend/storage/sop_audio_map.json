@@ -6,8 +6,8 @@
     "instansi": "DPMPTSP Kabupaten Madiun / Lembaga OSS BKPM RI",
     "audio_url": "/api/audio/sop_izin-buka-warung-kopi-kbli-56303.mp3",
     "filename": "sop_izin-buka-warung-kopi-kbli-56303.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perizinan Berusaha Warung Kopi, Kedai Minuman & Restoran Skala Mikro Kecil ka-bé-èl-i lima enam tiga nol tiga di dé-pé-èm-pé-té-ès-pé Kabupaten Madiun, silakan siapkan berkas ka-té-pé Pemilik Usaha / Penanggung Jawab, Nomor Pokok Wajib Pajak Pemilik Usaha, Nomor Telepon Aktif & Email untuk aktiva. Waktu pelayanan langsung terbit dalam nol menit",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perizinan Berusaha Warung Kopi, Kedai Minuman dan Restoran Skala Mikro Kecil ka-bé-èl-i lima enam tiga nol tiga di dé-pé-èm-pé-té-ès-pé Kabupaten Madiun, silakan siapkan ka-té-pé Pemilik Usaha atau Penanggung Jawab, Nomor Pokok Wajib Pajak Pemilik Usaha, Nomor Telepon Aktif dan Email untuk aktivasi akun o-ès-ès èr-bé-a. Waktu pelayanan langsung terbit dalam nol menit via o-ès-ès èr-bé-a dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "perizinan berusaha warung kopi, kedai minuman & restoran skala mikro kecil (kbli 56303)": {
     "id": 101,
@@ -16,8 +16,8 @@
     "instansi": "DPMPTSP Kabupaten Madiun / Lembaga OSS BKPM RI",
     "audio_url": "/api/audio/sop_izin-buka-warung-kopi-kbli-56303.mp3",
     "filename": "sop_izin-buka-warung-kopi-kbli-56303.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perizinan Berusaha Warung Kopi, Kedai Minuman & Restoran Skala Mikro Kecil ka-bé-èl-i lima enam tiga nol tiga di dé-pé-èm-pé-té-ès-pé Kabupaten Madiun, silakan siapkan berkas ka-té-pé Pemilik Usaha / Penanggung Jawab, Nomor Pokok Wajib Pajak Pemilik Usaha, Nomor Telepon Aktif & Email untuk aktiva. Waktu pelayanan langsung terbit dalam nol menit",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perizinan Berusaha Warung Kopi, Kedai Minuman dan Restoran Skala Mikro Kecil ka-bé-èl-i lima enam tiga nol tiga di dé-pé-èm-pé-té-ès-pé Kabupaten Madiun, silakan siapkan ka-té-pé Pemilik Usaha atau Penanggung Jawab, Nomor Pokok Wajib Pajak Pemilik Usaha, Nomor Telepon Aktif dan Email untuk aktivasi akun o-ès-ès èr-bé-a. Waktu pelayanan langsung terbit dalam nol menit via o-ès-ès èr-bé-a dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pengaduan-masyarakat-dan-informasi-obat-dan-makanan": {
     "id": 81,
@@ -66,8 +66,8 @@
     "instansi": "Loka POM / BPOM",
     "audio_url": "/api/audio/sop_izin-penerapan-cara-produksi-pangan-olahan-yang-baik-ip-cppob.mp3",
     "filename": "sop_izin-penerapan-cara-produksi-pangan-olahan-yang-baik-ip-cppob.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan IZIN PENERAPAN CARA PRODUKSI PANGAN OLAHAN YANG BAIK i-pé cé-pé-pé-o-bé di bé-pom, silakan siapkan berkas èn-i-bé ka-bé-èl-i Industri Pengolahan Makanan, Surat permohonan pemeriksaan sarana prod, Peta lokasi dan denah tata letak ruang. Waktu pelayanan langsung terbit atau nol menit dengan biaya Sesuai pé-èn-bé-pé resmi bé-pom. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Izin Penerapan Cara Produksi Pangan Olahan Yang Baik i-pé cé-pé-pé-o-bé di bé-pom, silakan siapkan èn-i-bé ka-bé-èl-i Industri Pengolahan Makanan, Surat permohonan pemeriksaan sarana produksi pangan olahan, Peta lokasi dan denah tata letak ruang produksi pangan. Waktu pelayanan langsung terbit atau nol menit dengan biaya Sesuai pé-èn-bé-pé resmi bé-pom. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "izin izin penerapan cara produksi pangan olahan yang baik (ip-cppob)": {
     "id": 80,
@@ -76,8 +76,8 @@
     "instansi": "Loka POM / BPOM",
     "audio_url": "/api/audio/sop_izin-penerapan-cara-produksi-pangan-olahan-yang-baik-ip-cppob.mp3",
     "filename": "sop_izin-penerapan-cara-produksi-pangan-olahan-yang-baik-ip-cppob.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan IZIN PENERAPAN CARA PRODUKSI PANGAN OLAHAN YANG BAIK i-pé cé-pé-pé-o-bé di bé-pom, silakan siapkan berkas èn-i-bé ka-bé-èl-i Industri Pengolahan Makanan, Surat permohonan pemeriksaan sarana prod, Peta lokasi dan denah tata letak ruang. Waktu pelayanan langsung terbit atau nol menit dengan biaya Sesuai pé-èn-bé-pé resmi bé-pom. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Izin Penerapan Cara Produksi Pangan Olahan Yang Baik i-pé cé-pé-pé-o-bé di bé-pom, silakan siapkan èn-i-bé ka-bé-èl-i Industri Pengolahan Makanan, Surat permohonan pemeriksaan sarana produksi pangan olahan, Peta lokasi dan denah tata letak ruang produksi pangan. Waktu pelayanan langsung terbit atau nol menit dengan biaya Sesuai pé-èn-bé-pé resmi bé-pom. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "sertifikasi-pemenuhan-aspek-cpkb": {
     "id": 78,
@@ -226,8 +226,8 @@
     "instansi": "Bapenda Kabupaten Madiun",
     "audio_url": "/api/audio/sop_prosedur-pelayanan-pengajuan-bphtb-atas-waris-secara-mandiri.mp3",
     "filename": "sop_prosedur-pelayanan-pengajuan-bphtb-atas-waris-secara-mandiri.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan PROSEDUR PELAYANAN PENGAJUAN bé-pé-ha-té-bé ATAS WARIS SECARA MANDIRI di Bapenda Kabupaten Madiun, silakan siapkan berkas Surat Keterangan Waris yang disahkan ole, Fotokopi Akta Kematian pewaris dari Disd, Fotokopi ka-té-pé dan kartu keluarga seluruh ahli waris. Waktu pelayanan 7 jam dengan biaya Dikenakan NPOPTKP Khusus Waris. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Prosedur Pelayanan Pengajuan bé-pé-ha-té-bé Atas Waris Secara Mandiri di Bapenda Kabupaten Madiun, silakan siapkan Surat Keterangan Waris yang disahkan oleh Lurah atau Kepala Desa, Fotokopi Akta Kematian pewaris dari Dinas Kependudukan dan Pencatatan Sipil, Fotokopi ka-té-pé dan kartu keluarga seluruh ahli waris. Waktu pelayanan tujuh jam dengan biaya Dikenakan èn-pé-o-pé-té-ka-pé Khusus Waris. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "izin prosedur pelayanan pengajuan bphtb atas waris secara mandiri": {
     "id": 72,
@@ -236,8 +236,8 @@
     "instansi": "Bapenda Kabupaten Madiun",
     "audio_url": "/api/audio/sop_prosedur-pelayanan-pengajuan-bphtb-atas-waris-secara-mandiri.mp3",
     "filename": "sop_prosedur-pelayanan-pengajuan-bphtb-atas-waris-secara-mandiri.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan PROSEDUR PELAYANAN PENGAJUAN bé-pé-ha-té-bé ATAS WARIS SECARA MANDIRI di Bapenda Kabupaten Madiun, silakan siapkan berkas Surat Keterangan Waris yang disahkan ole, Fotokopi Akta Kematian pewaris dari Disd, Fotokopi ka-té-pé dan kartu keluarga seluruh ahli waris. Waktu pelayanan 7 jam dengan biaya Dikenakan NPOPTKP Khusus Waris. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Prosedur Pelayanan Pengajuan bé-pé-ha-té-bé Atas Waris Secara Mandiri di Bapenda Kabupaten Madiun, silakan siapkan Surat Keterangan Waris yang disahkan oleh Lurah atau Kepala Desa, Fotokopi Akta Kematian pewaris dari Dinas Kependudukan dan Pencatatan Sipil, Fotokopi ka-té-pé dan kartu keluarga seluruh ahli waris. Waktu pelayanan tujuh jam dengan biaya Dikenakan èn-pé-o-pé-té-ka-pé Khusus Waris. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pengajuan-keberatan-atas-sppt-atau-skp-pbb-p2": {
     "id": 71,
@@ -506,8 +506,8 @@
     "instansi": "Disdukcapil",
     "audio_url": "/api/audio/sop_pelayanan-aktivasi-identitas-kependudukan-digital-ikd-pada-smartphone.mp3",
     "filename": "sop_pelayanan-aktivasi-identitas-kependudukan-digital-ikd-pada-smartphone.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Aktivasi Identitas Kependudukan Digital i-ka-dé pada Smartphone di Dinas Kependudukan dan Pencatatan Sipil, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan 5 menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Aktivasi Identitas Kependudukan Digital i-ka-dé pada Smartphone di Dinas Kependudukan dan Pencatatan Sipil, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan aktivasi identitas kependudukan digital (ikd) pada smartphone": {
     "id": 58,
@@ -516,8 +516,8 @@
     "instansi": "Disdukcapil",
     "audio_url": "/api/audio/sop_pelayanan-aktivasi-identitas-kependudukan-digital-ikd-pada-smartphone.mp3",
     "filename": "sop_pelayanan-aktivasi-identitas-kependudukan-digital-ikd-pada-smartphone.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Aktivasi Identitas Kependudukan Digital i-ka-dé pada Smartphone di Dinas Kependudukan dan Pencatatan Sipil, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan 5 menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Aktivasi Identitas Kependudukan Digital i-ka-dé pada Smartphone di Dinas Kependudukan dan Pencatatan Sipil, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "penerbitan-surat-keterangan-catatan-kepolisian-skck-baru": {
     "id": 57,
@@ -526,8 +526,8 @@
     "instansi": "Polres Madiun",
     "audio_url": "/api/audio/sop_penerbitan-surat-keterangan-catatan-kepolisian-skck-baru.mp3",
     "filename": "sop_penerbitan-surat-keterangan-catatan-kepolisian-skck-baru.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Surat Keterangan Catatan Kepolisian ès-ka-cé-ka Baru di Polres Madiun, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima belas menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Surat Keterangan Catatan Kepolisian ès-ka-cé-ka Baru di Polres Madiun, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima belas menit dengan biaya tiga puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "penerbitan surat keterangan catatan kepolisian (skck) baru": {
     "id": 57,
@@ -536,8 +536,8 @@
     "instansi": "Polres Madiun",
     "audio_url": "/api/audio/sop_penerbitan-surat-keterangan-catatan-kepolisian-skck-baru.mp3",
     "filename": "sop_penerbitan-surat-keterangan-catatan-kepolisian-skck-baru.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Surat Keterangan Catatan Kepolisian ès-ka-cé-ka Baru di Polres Madiun, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima belas menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Surat Keterangan Catatan Kepolisian ès-ka-cé-ka Baru di Polres Madiun, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima belas menit dengan biaya tiga puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "penerbitan-perpanjangan-masa-berlaku-skck": {
     "id": 56,
@@ -546,8 +546,8 @@
     "instansi": "Polres Madiun",
     "audio_url": "/api/audio/sop_penerbitan-perpanjangan-masa-berlaku-skck.mp3",
     "filename": "sop_penerbitan-perpanjangan-masa-berlaku-skck.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perpanjangan Masa Berlaku ès-ka-cé-ka di Polres Madiun, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan sepuluh menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perpanjangan Masa Berlaku ès-ka-cé-ka di Polres Madiun, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan sepuluh menit dengan biaya tiga puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "penerbitan perpanjangan masa berlaku skck": {
     "id": 56,
@@ -556,8 +556,8 @@
     "instansi": "Polres Madiun",
     "audio_url": "/api/audio/sop_penerbitan-perpanjangan-masa-berlaku-skck.mp3",
     "filename": "sop_penerbitan-perpanjangan-masa-berlaku-skck.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perpanjangan Masa Berlaku ès-ka-cé-ka di Polres Madiun, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan sepuluh menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perpanjangan Masa Berlaku ès-ka-cé-ka di Polres Madiun, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan sepuluh menit dengan biaya tiga puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan-perpanjangan-surat-izin-mengemudi-sim-a-dan-sim-c": {
     "id": 55,
@@ -566,8 +566,8 @@
     "instansi": "Polres Madiun",
     "audio_url": "/api/audio/sop_pelayanan-perpanjangan-surat-izin-mengemudi-sim-a-dan-sim-c.mp3",
     "filename": "sop_pelayanan-perpanjangan-surat-izin-mengemudi-sim-a-dan-sim-c.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perpanjangan Surat Izin Mengemudi sim a dan sim cé di Polres Madiun, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan tiga puluh menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perpanjangan Surat Izin Mengemudi sim a dan sim cé di Polres Madiun, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan tiga puluh menit dengan biaya sim a: delapan puluh ribu rupiah, sim cé: tujuh puluh lima ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan perpanjangan surat izin mengemudi (sim a dan sim c)": {
     "id": 55,
@@ -576,8 +576,8 @@
     "instansi": "Polres Madiun",
     "audio_url": "/api/audio/sop_pelayanan-perpanjangan-surat-izin-mengemudi-sim-a-dan-sim-c.mp3",
     "filename": "sop_pelayanan-perpanjangan-surat-izin-mengemudi-sim-a-dan-sim-c.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perpanjangan Surat Izin Mengemudi sim a dan sim cé di Polres Madiun, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan tiga puluh menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Perpanjangan Surat Izin Mengemudi sim a dan sim cé di Polres Madiun, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan tiga puluh menit dengan biaya sim a: delapan puluh ribu rupiah, sim cé: tujuh puluh lima ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan-surat-keterangan-lapor-kehilangan-sktlk-barang---surat-berharga": {
     "id": 54,
@@ -666,8 +666,8 @@
     "instansi": "Pengadilan Negeri Mejayan",
     "audio_url": "/api/audio/sop_pelayanan-legalisir-salinan-berkas-putusan-dan-penetapan-perkara.mp3",
     "filename": "sop_pelayanan-legalisir-salinan-berkas-putusan-dan-penetapan-perkara.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Legalisir Salinan Berkas Putusan dan Penetapan Perkara di Pengadilan Negeri Mejayan, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima belas menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Legalisir Salinan Berkas Putusan dan Penetapan Perkara di Pengadilan Negeri Mejayan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima belas menit dengan biaya sepuluh ribu rupiah per lembar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan legalisir salinan berkas putusan dan penetapan perkara": {
     "id": 50,
@@ -676,8 +676,8 @@
     "instansi": "Pengadilan Negeri Mejayan",
     "audio_url": "/api/audio/sop_pelayanan-legalisir-salinan-berkas-putusan-dan-penetapan-perkara.mp3",
     "filename": "sop_pelayanan-legalisir-salinan-berkas-putusan-dan-penetapan-perkara.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Legalisir Salinan Berkas Putusan dan Penetapan Perkara di Pengadilan Negeri Mejayan, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima belas menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Legalisir Salinan Berkas Putusan dan Penetapan Perkara di Pengadilan Negeri Mejayan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima belas menit dengan biaya sepuluh ribu rupiah per lembar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pendaftaran-perkara-gugatan-dan-permohonan-e-court-mandiri": {
     "id": 48,
@@ -1006,8 +1006,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-pengecekan-keabsahan-sertipikat-hak-atas-tanah.mp3",
     "filename": "sop_pelayanan-pengecekan-keabsahan-sertipikat-hak-atas-tanah.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pengecekan Keabsahan Sertipikat Hak Atas Tanah di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan satu hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pengecekan Keabsahan Sertipikat Hak Atas Tanah di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan satu hari kerja dengan biaya lima puluh ribu rupiah per sertipikat. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan pengecekan keabsahan sertipikat hak atas tanah": {
     "id": 33,
@@ -1016,8 +1016,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-pengecekan-keabsahan-sertipikat-hak-atas-tanah.mp3",
     "filename": "sop_pelayanan-pengecekan-keabsahan-sertipikat-hak-atas-tanah.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pengecekan Keabsahan Sertipikat Hak Atas Tanah di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan satu hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pengecekan Keabsahan Sertipikat Hak Atas Tanah di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan satu hari kerja dengan biaya lima puluh ribu rupiah per sertipikat. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan-pencatatan-peralihan-hak-jual-beli-tanah-dan-bangunan": {
     "id": 32,
@@ -1066,8 +1066,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-penghapusan-hak-tanggungan-roya-hipotik---kredit-bank.mp3",
     "filename": "sop_pelayanan-penghapusan-hak-tanggungan-roya-hipotik---kredit-bank.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Penghapusan Hak Tanggungan Roya Hipotik / Kredit Bank di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan satu hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Penghapusan Hak Tanggungan Roya Hipotik atau Kredit Bank di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan satu hari kerja dengan biaya lima puluh ribu rupiah per sertipikat. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan penghapusan hak tanggungan (roya hipotik / kredit bank)": {
     "id": 30,
@@ -1076,8 +1076,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-penghapusan-hak-tanggungan-roya-hipotik---kredit-bank.mp3",
     "filename": "sop_pelayanan-penghapusan-hak-tanggungan-roya-hipotik---kredit-bank.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Penghapusan Hak Tanggungan Roya Hipotik / Kredit Bank di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan satu hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Penghapusan Hak Tanggungan Roya Hipotik atau Kredit Bank di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan satu hari kerja dengan biaya lima puluh ribu rupiah per sertipikat. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan-pendaftaran-hak-tanggungan-elektronik-ht-el": {
     "id": 29,
@@ -1126,8 +1126,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-pendaftaran-surat-keputusan-pemberian-hak-milik-perorangan.mp3",
     "filename": "sop_pelayanan-pendaftaran-surat-keputusan-pemberian-hak-milik-perorangan.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pendaftaran Surat Keputusan Pemberian Hak Milik Perorangan di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pendaftaran Surat Keputusan Pemberian Hak Milik Perorangan di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima hari kerja dengan biaya lima puluh ribu rupiah per sertipikat. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan pendaftaran surat keputusan pemberian hak milik perorangan": {
     "id": 27,
@@ -1136,8 +1136,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-pendaftaran-surat-keputusan-pemberian-hak-milik-perorangan.mp3",
     "filename": "sop_pelayanan-pendaftaran-surat-keputusan-pemberian-hak-milik-perorangan.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pendaftaran Surat Keputusan Pemberian Hak Milik Perorangan di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pendaftaran Surat Keputusan Pemberian Hak Milik Perorangan di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima hari kerja dengan biaya lima puluh ribu rupiah per sertipikat. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan-surat-keterangan-pendaftaran-tanah-skpt": {
     "id": 26,
@@ -1146,8 +1146,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-surat-keterangan-pendaftaran-tanah-skpt.mp3",
     "filename": "sop_pelayanan-surat-keterangan-pendaftaran-tanah-skpt.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Surat Keterangan Pendaftaran Tanah ès-ka-pé-té di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan dua hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Surat Keterangan Pendaftaran Tanah ès-ka-pé-té di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan dua hari kerja dengan biaya lima puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan surat keterangan pendaftaran tanah (skpt)": {
     "id": 26,
@@ -1156,8 +1156,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-surat-keterangan-pendaftaran-tanah-skpt.mp3",
     "filename": "sop_pelayanan-surat-keterangan-pendaftaran-tanah-skpt.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Surat Keterangan Pendaftaran Tanah ès-ka-pé-té di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan dua hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Surat Keterangan Pendaftaran Tanah ès-ka-pé-té di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan dua hari kerja dengan biaya lima puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan-penggantian-sertipikat-karena-rusak---penggantian-blanko-lama": {
     "id": 25,
@@ -1166,8 +1166,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-penggantian-sertipikat-karena-rusak---penggantian-blanko-lama.mp3",
     "filename": "sop_pelayanan-penggantian-sertipikat-karena-rusak---penggantian-blanko-lama.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Penggantian Sertipikat Karena Rusak / Penggantian Blanko Lama di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Penggantian Sertipikat Karena Rusak atau Penggantian Blanko Lama di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima hari kerja dengan biaya lima puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan penggantian sertipikat karena rusak / penggantian blanko lama": {
     "id": 25,
@@ -1176,8 +1176,8 @@
     "instansi": "Kantor Pertanahan ATR/BPN",
     "audio_url": "/api/audio/sop_pelayanan-penggantian-sertipikat-karena-rusak---penggantian-blanko-lama.mp3",
     "filename": "sop_pelayanan-penggantian-sertipikat-karena-rusak---penggantian-blanko-lama.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Penggantian Sertipikat Karena Rusak / Penggantian Blanko Lama di Kantor Pertanahan ATR, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima hari kerja dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Penggantian Sertipikat Karena Rusak atau Penggantian Blanko Lama di Kantor Pertanahan, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima hari kerja dengan biaya lima puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "konsultasi-program-ptsl-pendaftaran-tanah-sistematis-lengkap": {
     "id": 24,
@@ -1266,8 +1266,8 @@
     "instansi": "BPJS Ketenagakerjaan Madiun",
     "audio_url": "/api/audio/sop_pendaftaran-kepesertaan-bpjs-ketenagakerjaan-sektor-bpu-bukan-penerima-upah.mp3",
     "filename": "sop_pendaftaran-kepesertaan-bpjs-ketenagakerjaan-sektor-bpu-bukan-penerima-upah.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan PENDAFTARAN KEPESERTAAN bé-pé-jé-ès KETENAGAKERJAAN SEKTOR bé-pé-u BUKAN PENERIMA UPAH di bé-pé-jé-ès Ketenagakerjaan Madiun, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan sepuluh menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pendaftaran Kepesertaan bé-pé-jé-ès Ketenagakerjaan Sektor bé-pé-u Bukan Penerima Upah di bé-pé-jé-ès Ketenagakerjaan Madiun, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan sepuluh menit dengan biaya Mulai enam belas ribu delapan ratus rupiah per bulan. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "izin pendaftaran kepesertaan bpjs ketenagakerjaan sektor bpu (bukan penerima upah)": {
     "id": 20,
@@ -1276,8 +1276,8 @@
     "instansi": "BPJS Ketenagakerjaan Madiun",
     "audio_url": "/api/audio/sop_pendaftaran-kepesertaan-bpjs-ketenagakerjaan-sektor-bpu-bukan-penerima-upah.mp3",
     "filename": "sop_pendaftaran-kepesertaan-bpjs-ketenagakerjaan-sektor-bpu-bukan-penerima-upah.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan PENDAFTARAN KEPESERTAAN bé-pé-jé-ès KETENAGAKERJAAN SEKTOR bé-pé-u BUKAN PENERIMA UPAH di bé-pé-jé-ès Ketenagakerjaan Madiun, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan sepuluh menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pendaftaran Kepesertaan bé-pé-jé-ès Ketenagakerjaan Sektor bé-pé-u Bukan Penerima Upah di bé-pé-jé-ès Ketenagakerjaan Madiun, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan sepuluh menit dengan biaya Mulai enam belas ribu delapan ratus rupiah per bulan. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan-klaim-jaminan-hari-tua-jht-saldo-di-bawah-10-juta-via-jmo": {
     "id": 19,
@@ -1426,8 +1426,8 @@
     "instansi": "Bank Jatim Cabang MPP",
     "audio_url": "/api/audio/sop_pembukaan-rekening-tabungan-bank-jatim-siklus---tabunganku.mp3",
     "filename": "sop_pembukaan-rekening-tabungan-bank-jatim-siklus---tabunganku.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan PEMBUKAAN REKENING TABUNGAN BANK JATIM SIKLUS / TABUNGANKU di Bank Jatim Cabang Mal Pelayanan Publik, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima belas menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pembukaan Rekening Tabungan Bank Jatim Siklus atau Tabunganku di Bank Jatim Cabang Mal Pelayanan Publik, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima belas menit dengan biaya Setoran Awal lima puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "izin pembukaan rekening tabungan bank jatim (siklus / tabunganku)": {
     "id": 12,
@@ -1436,8 +1436,8 @@
     "instansi": "Bank Jatim Cabang MPP",
     "audio_url": "/api/audio/sop_pembukaan-rekening-tabungan-bank-jatim-siklus---tabunganku.mp3",
     "filename": "sop_pembukaan-rekening-tabungan-bank-jatim-siklus---tabunganku.mp3",
-    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan PEMBUKAAN REKENING TABUNGAN BANK JATIM SIKLUS / TABUNGANKU di Bank Jatim Cabang Mal Pelayanan Publik, silakan siapkan berkas Kartu Tanda Penduduk Pemohon yang masih, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai Rp 10.. Waktu pelayanan lima belas menit dengan biaya gratis seratus persen tanpa pungutan liar. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
-    "engine": "elevenlabs-creator-cloned"
+    "script": "Halo Bapak dan Ibu warga Kabupaten Madiun. Terkait pengurusan Pembukaan Rekening Tabungan Bank Jatim Siklus atau Tabunganku di Bank Jatim Cabang Mal Pelayanan Publik, silakan siapkan Kartu Tanda Penduduk Pemohon yang masih berlaku, Kartu Keluarga terbaru, Surat permohonan resmi bermeterai sepuluh ribu rupiah. Waktu pelayanan lima belas menit dengan biaya Setoran Awal lima puluh ribu rupiah. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.",
+    "engine": "elevenlabs-creator-with-timestamps"
   },
   "pelayanan-pembayaran-tagihan-pdam-tirta-dharma-purabaya": {
     "id": 11,

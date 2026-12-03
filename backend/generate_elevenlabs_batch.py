@@ -5,8 +5,10 @@ Uses ElevenLabs Creator API with the cloned Bupati Madiun voice from .env
 
 import os
 import re
+import sys
 import json
 import time
+import base64
 import shutil
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -69,6 +71,8 @@ def clean_for_speech(text: str) -> str:
     text = re.sub(r'[*#_`\[\]\(\)\{\}\<\>\"\']+', ' ', text)
 
     replacements = [
+        (r'&', ' dan '),
+        (r'/', ' atau '),
         (r'\bKBLI\s*56303\b', 'ka-bé-èl-i lima enam tiga nol tiga'),
         (r'\bKBLI\b', 'ka-bé-èl-i'),
         (r'\bOSS[-\s]*RBA\b', 'o-ès-ès èr-bé-a'),
@@ -128,11 +132,15 @@ def clean_for_speech(text: str) -> str:
         (r'\bSKTLK\b', 'ès-ka-té-èl-ka'),
         (r'\bSKPWNI\b', 'ès-ka-pé-wé-èn-i'),
         (r'\bWNI\b', 'wé-èn-i'),
+        (r'\bNPOPTKP\b', 'èn-pé-o-pé-té-ka-pé'),
         (r'\bKUA\b', 'ka-u-a'),
         (r'\bDisdukcapil\b', 'Dinas Kependudukan dan Pencatatan Sipil'),
-        (r'\bATR[/]BPN\b', 'Kantor Pertanahan A-T-R B-P-N'),
-        (r'\bLangsung\s+Terbit\s*\(?\s*0\s*menit[^)]*\)?', 'langsung terbit dalam nol menit'),
+        (r'\bKantor\s+Pertanahan\s+ATR\b', 'Kantor Pertanahan'),
+        (r'\bATR[/\s]+BPN\b', 'Kantor Pertanahan'),
+        (r'\bLangsung\s+Terbit\s+0\s*menit\b', 'langsung terbit dalam nol menit'),
         (r'\b0\s*menit\b', 'langsung terbit atau nol menit'),
+        (r'\b5\s*menit\b', 'lima menit'),
+        (r'\b7\s*jam\b', 'tujuh jam'),
         (r'\b1\s*hari\b', 'satu hari kerja'),
         (r'\b2\s*hari\b', 'dua hari kerja'),
         (r'\b3\s*hari\b', 'tiga hari kerja'),
@@ -145,6 +153,7 @@ def clean_for_speech(text: str) -> str:
         (r'\bRp\.?\s*0\b', 'gratis tanpa biaya retribusi'),
         (r'\bGratis\b', 'gratis'),
         (r'\bRp\.?\s*10\.?000\b', 'sepuluh ribu rupiah'),
+        (r'\bRp\.?\s*16\.?800\b', 'enam belas ribu delapan ratus rupiah'),
         (r'\bRp\.?\s*30\.?000\b', 'tiga puluh ribu rupiah'),
         (r'\bRp\.?\s*50\.?000\b', 'lima puluh ribu rupiah'),
         (r'\bRp\.?\s*75\.?000\b', 'tujuh puluh lima ribu rupiah'),
@@ -168,12 +177,38 @@ def clean_syarat_item(s: str) -> str:
     s = re.sub(r'^[0-9\.\-\*\s]+', '', s).strip()
     s = re.sub(r'\(.*?\)', '', s).strip()
     s = re.sub(r'https?://\S+', '', s).strip()
-    return s[:40].strip()
+    s = re.sub(r'\s+', ' ', s).strip(" ,;:-")
+    # Never cut mid-word: split cleanly on clause/word boundary up to 68 chars
+    if len(s) > 68:
+        # Prefer cutting at comma or colon if within reasonable range
+        for sep in [',', ';', ':']:
+            idx = s.find(sep)
+            if 18 <= idx <= 68:
+                s = s[:idx].strip()
+                break
+        else:
+            words = s.split()
+            kept = []
+            for w in words:
+                if sum(len(x) + 1 for x in kept) + len(w) <= 68:
+                    kept.append(w)
+                else:
+                    break
+            s = " ".join(kept).strip(" ,;:-")
+    # Remove dangling trailing prepositions/adverbs so sentences never sound cut off
+    dangling = {'yang', 'masih', 'untuk', 'dengan', 'dan', 'atau', 'di', 'ke', 'dari', 'pada', 'oleh', 'secara', 'sebagai', 'berupa', 'dalam'}
+    words = s.split()
+    while len(words) > 2 and words[-1].lower().strip('.,;:') in dangling:
+        words.pop()
+    return " ".join(words).strip(" ,;:-.")
 
 
 def build_sop_script(item: dict) -> str:
     raw_title = item.get("title", "").strip()
-    clean_t = re.sub(r'^(Izin|Pelayanan|Penerbitan)\s+', '', raw_title, flags=re.IGNORECASE).strip()
+    clean_t = re.sub(r'^(Izin|Pelayanan|Penerbitan|Prosedur\s+Pelayanan)\s+', '', raw_title, flags=re.IGNORECASE).strip()
+    # Normalize ALL-CAPS titles to natural casing so ElevenLabs doesn't spell words letter-by-letter
+    if clean_t.isupper() or sum(1 for c in clean_t if c.isupper()) > len(clean_t) * 0.65:
+        clean_t = clean_t.title()
     inst = item.get("instansi", "").split("/")[0].split("•")[0].split("&")[0].strip()
 
     syarat_data = item.get("persyaratan", {})
@@ -196,7 +231,12 @@ def build_sop_script(item: dict) -> str:
 
     waktu = item.get("waktuPelayanan", "cepat sesuai standar pelayanan").strip()
     biaya_raw = item.get("biaya", "gratis tanpa biaya").split("•")[0].split("(")[0].strip()
-    if not biaya_raw or "0" in biaya_raw or "gratis" in biaya_raw.lower():
+    is_free = (
+        not biaya_raw
+        or bool(re.search(r'\bgratis\b', biaya_raw, re.IGNORECASE))
+        or bool(re.match(r'^rp\.?\s*0(\s|$|,|\.)', biaya_raw, re.IGNORECASE))
+    )
+    if is_free:
         biaya = "gratis seratus persen tanpa pungutan liar"
     else:
         biaya = biaya_raw
@@ -204,15 +244,46 @@ def build_sop_script(item: dict) -> str:
     script = (
         f"Halo Bapak dan Ibu warga Kabupaten Madiun. "
         f"Terkait pengurusan {clean_t} di {inst}, "
-        f"silakan siapkan berkas {req_phrase}. "
+        f"silakan siapkan {req_phrase}. "
         f"Waktu pelayanan {waktu} dengan biaya {biaya}. "
         f"Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih."
     )
     return clean_for_speech(script)
 
 
-def call_elevenlabs(text: str) -> bytes:
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}"
+def build_viseme_timeline(alignment: dict) -> list:
+    chars = alignment.get("characters") or []
+    starts = alignment.get("character_start_times_seconds") or []
+    ends = alignment.get("character_end_times_seconds") or []
+    n = min(len(chars), len(starts), len(ends))
+    timeline = []
+    for i in range(n):
+        ch = str(chars[i]).lower()
+        s = round(float(starts[i]), 3)
+        e = round(float(ends[i]), 3)
+        if e <= s:
+            continue
+        if ch in ('a', 'á', 'à'):
+            v = 'A'
+        elif ch in ('o', 'u', 'ó', 'ú'):
+            v = 'O'
+        elif ch in ('i', 'y', 'í'):
+            v = 'I'
+        elif ch in ('e', 'é', 'è'):
+            v = 'E'
+        elif ch in (' ', '.', ',', '!', '?', ';', ':', '-', '\n', '\r', 'm', 'b', 'p'):
+            v = 'C'
+        else:
+            v = 'E'
+        if timeline and timeline[-1][2] == v and (s - timeline[-1][1]) < 0.04:
+            timeline[-1][1] = max(timeline[-1][1], e)
+        else:
+            timeline.append([s, e, v])
+    return timeline
+
+
+def call_elevenlabs(text: str):
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}/with-timestamps"
     payload = {
         "text": text,
         "model_id": "eleven_multilingual_v2",
@@ -229,36 +300,44 @@ def call_elevenlabs(text: str) -> bytes:
         headers={
             "Content-Type": "application/json",
             "xi-api-key": API_KEY,
-            "Accept": "audio/mpeg"
+            "Accept": "application/json"
         }
     )
-    with urllib.request.urlopen(req, timeout=45) as resp:
-        return resp.read()
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        audio_bytes = base64.b64decode(data["audio_base64"])
+        visemes = build_viseme_timeline(data.get("alignment") or {})
+        return audio_bytes, visemes
 
 
 def process_tour(idx: int, filename: str, text: str):
-    audio_bytes = call_elevenlabs(text)
+    audio_bytes, visemes = call_elevenlabs(text)
+    vis_name = filename.replace(".mp3", ".visemes.json")
     for d in TOUR_DIRS:
         with open(os.path.join(d, filename), "wb") as f:
             f.write(audio_bytes)
-    print(f"[TOUR {idx}/{len(TOUR_SCRIPTS)}] OK {filename} ({len(audio_bytes)} bytes)", flush=True)
+        if visemes:
+            with open(os.path.join(d, vis_name), "w", encoding="utf-8") as vf:
+                json.dump(visemes, vf, separators=(",", ":"))
+    print(f"[TOUR {idx}/{len(TOUR_SCRIPTS)}] OK {filename} ({len(audio_bytes)} bytes, {len(visemes)} visemes)", flush=True)
     return filename
 
 
 def process_sop(idx: int, total: int, item: dict):
     slug = item["slug"]
     filename = f"sop_{slug}.mp3"
+    vis_name = f"sop_{slug}.visemes.json"
     script = build_sop_script(item)
-    audio_bytes = call_elevenlabs(script)
+    audio_bytes, visemes = call_elevenlabs(script)
 
-    pub_file = os.path.join(PUBLIC_AUDIO, filename)
-    sto_file = os.path.join(STORAGE_AUDIO, filename)
-    with open(pub_file, "wb") as f:
-        f.write(audio_bytes)
-    with open(sto_file, "wb") as f:
-        f.write(audio_bytes)
+    for folder in (PUBLIC_AUDIO, STORAGE_AUDIO):
+        with open(os.path.join(folder, filename), "wb") as f:
+            f.write(audio_bytes)
+        if visemes:
+            with open(os.path.join(folder, vis_name), "w", encoding="utf-8") as vf:
+                json.dump(visemes, vf, separators=(",", ":"))
 
-    print(f"[SOP {idx}/{total}] OK {slug} ({len(audio_bytes)} bytes)", flush=True)
+    print(f"[SOP {idx}/{total}] OK {slug} ({len(audio_bytes)} bytes, {len(visemes)} visemes)", flush=True)
     return {
         "id": item.get("id"),
         "slug": slug,
@@ -267,25 +346,66 @@ def process_sop(idx: int, total: int, item: dict):
         "audio_url": f"/api/audio/{filename}",
         "filename": filename,
         "script": script,
-        "engine": "elevenlabs-creator-cloned"
+        "engine": "elevenlabs-creator-with-timestamps"
     }
+
+
+PRIORITY_SLUGS = {
+    # 5 homepage quick chips
+    "izin-buka-warung-kopi-kbli-56303",
+    "penerbitan-surat-keterangan-catatan-kepolisian-skck-baru",
+    "prosedur-pelayanan-pengajuan-bphtb-atas-waris-secara-mandiri",
+    "izin-penerapan-cara-produksi-pangan-olahan-yang-baik-ip-cppob",
+    "pelayanan-aktivasi-identitas-kependudukan-digital-ikd-pada-smartphone",
+    # 10 other paid SOPs previously affected by the '0' in biaya bug
+    "penerbitan-perpanjangan-masa-berlaku-skck",
+    "pelayanan-perpanjangan-surat-izin-mengemudi-sim-a-dan-sim-c",
+    "pelayanan-legalisir-salinan-berkas-putusan-dan-penetapan-perkara",
+    "pelayanan-pengecekan-keabsahan-sertipikat-hak-atas-tanah",
+    "pelayanan-penghapusan-hak-tanggungan-roya-hipotik---kredit-bank",
+    "pelayanan-pendaftaran-surat-keputusan-pemberian-hak-milik-perorangan",
+    "pelayanan-surat-keterangan-pendaftaran-tanah-skpt",
+    "pelayanan-penggantian-sertipikat-karena-rusak---penggantian-blanko-lama",
+    "pendaftaran-kepesertaan-bpjs-ketenagakerjaan-sektor-bpu-bukan-penerima-upah",
+    "pembukaan-rekening-tabungan-bank-jatim-siklus---tabunganku",
+}
 
 
 def main():
     t0 = time.time()
-    print(f"Starting ElevenLabs Batch Generation | Voice ID: {VOICE_ID}", flush=True)
+    priority_only = "--priority-only" in sys.argv
+    dry_run = "--dry-run" in sys.argv
 
-    # 1. Generate 8 Welcome Tour audios
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        futures = [pool.submit(process_tour, i, fn, txt) for i, (fn, txt) in enumerate(TOUR_SCRIPTS, 1)]
-        for f in as_completed(futures):
-            f.result()
-
-    # 2. Generate 81 SOP audios
     with open(STORAGE_DATA, "r", encoding="utf-8") as f:
-        sop_items = json.load(f)
+        all_sop_items = json.load(f)
 
+    if priority_only:
+        sop_items = [it for it in all_sop_items if it.get("slug") in PRIORITY_SLUGS]
+    else:
+        sop_items = all_sop_items
+
+    if dry_run:
+        total_chars = 0
+        for i, it in enumerate(sop_items, 1):
+            sc = build_sop_script(it)
+            total_chars += len(sc)
+            print(f"\n[{i}/{len(sop_items)}] {it['slug']} ({len(sc)} chars):\n  {sc}")
+        print(f"\nTOTAL CHARS (est credits): {total_chars}")
+        return
+
+    print(f"Starting ElevenLabs Generation | Voice ID: {VOICE_ID} | Mode: {'PRIORITY 15' if priority_only else 'FULL ALL'}", flush=True)
+
+    # Load existing map when doing priority-only update
     audio_map = {}
+    if priority_only and os.path.exists(MAP_OUTPUT):
+        with open(MAP_OUTPUT, "r", encoding="utf-8") as f:
+            audio_map = json.load(f)
+    elif not priority_only:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            futures = [pool.submit(process_tour, i, fn, txt) for i, (fn, txt) in enumerate(TOUR_SCRIPTS, 1)]
+            for f in as_completed(futures):
+                f.result()
+
     ok_count = 0
     with ThreadPoolExecutor(max_workers=3) as pool:
         futures = {pool.submit(process_sop, i, len(sop_items), item): item for i, item in enumerate(sop_items, 1)}
@@ -303,7 +423,7 @@ def main():
     with open(MAP_OUTPUT, "w", encoding="utf-8") as f:
         json.dump(audio_map, f, indent=2, ensure_ascii=False)
 
-    print(f"\nDONE in {time.time()-t0:.1f}s! Tour: 8/8 | SOP: {ok_count}/{len(sop_items)}", flush=True)
+    print(f"\nDONE in {time.time()-t0:.1f}s! SOP updated: {ok_count}/{len(sop_items)}", flush=True)
 
 
 if __name__ == "__main__":
