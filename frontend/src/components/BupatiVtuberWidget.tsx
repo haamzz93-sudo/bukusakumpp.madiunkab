@@ -15,11 +15,11 @@ export const BupatiVtuberWidget: React.FC = () => {
   // Preload all clean 2D Nano Banana VTuber viseme frames (Idle/C, Blink, A, O, E/I)
   useEffect(() => {
     const frames = [
-      '/avatar/bupati_2d_idle.png?v=1',
-      '/avatar/bupati_2d_blink.png?v=1',
-      '/avatar/bupati_2d_viseme_A.png?v=1',
-      '/avatar/bupati_2d_viseme_O.png?v=1',
-      '/avatar/bupati_2d_viseme_E.png?v=1',
+      '/avatar/bupati_2d_idle.png?v=2',
+      '/avatar/bupati_2d_blink.png?v=2',
+      '/avatar/bupati_2d_viseme_A.png?v=2',
+      '/avatar/bupati_2d_viseme_O.png?v=2',
+      '/avatar/bupati_2d_viseme_E.png?v=2',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -209,14 +209,14 @@ export const BupatiVtuberWidget: React.FC = () => {
         <img
           src={
             isSpeaking && viseme === 'A'
-              ? '/avatar/bupati_2d_viseme_A.png?v=1'
+              ? '/avatar/bupati_2d_viseme_A.png?v=2'
               : isSpeaking && viseme === 'O'
-              ? '/avatar/bupati_2d_viseme_O.png?v=1'
+              ? '/avatar/bupati_2d_viseme_O.png?v=2'
               : isSpeaking && (viseme === 'E' || viseme === 'I')
-              ? '/avatar/bupati_2d_viseme_E.png?v=1'
+              ? '/avatar/bupati_2d_viseme_E.png?v=2'
               : isBlinking
-              ? '/avatar/bupati_2d_blink.png?v=1'
-              : '/avatar/bupati_2d_idle.png?v=1'
+              ? '/avatar/bupati_2d_blink.png?v=2'
+              : '/avatar/bupati_2d_idle.png?v=2'
           }
           alt="H. Hari Wuryanto — Bupati Madiun"
           draggable={false}
