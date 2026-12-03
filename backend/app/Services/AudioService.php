@@ -43,20 +43,32 @@ class AudioService
      */
     public function findPreGeneratedSopAudio(?string $query, ?array $sourceItems = []): ?string
     {
+        $route = $this->resolveSopAudioRoute($query, $sourceItems);
+        return $route['audio_url'] ?? null;
+    }
+
+    /**
+     * Smart SOP audio router:
+     * - Returns instant pre-generated URL (0 credits) for clean 'elevenlabs-creator-with-timestamps' SOPs.
+     * - Returns a stable SOP-level cache_key ('sop_v3_<hash>') for legacy 66 SOPs so they regenerate ONCE
+     *   on first citizen click via ElevenLabs /with-timestamps and stay cached permanently at 0 credits afterward.
+     */
+    public function resolveSopAudioRoute(?string $query, ?array $sourceItems = []): array
+    {
         if (empty($query)) {
-            return null;
+            return ['audio_url' => null, 'cache_key' => null];
         }
 
         $qLower = mb_strtolower(trim($query));
 
         // Guard: Never hijack general/non-SOP questions (typo-tolerant for presiden/presdien, bupati, siapa, etc.)
         if (preg_match('/(\bsiapa\b|\bkapan\b|\bkenapa\b|\bmengapa\b|presid|presdi|bupati|gubernur|menteri|ibukota|ibu\s+kota|sejarah|cuaca|berita|jam\s+buka|jam\s+operasional|alamat\s+mpp|lokasi\s+mpp|\bhalo\b|selamat\s+pagi|assalamualaikum)/iu', $qLower)) {
-            return null;
+            return ['audio_url' => null, 'cache_key' => null];
         }
 
         $mapFile = __DIR__ . '/../../storage/sop_audio_map.json';
         if (!file_exists($mapFile)) {
-            return null;
+            return ['audio_url' => null, 'cache_key' => null];
         }
 
         static $sopMap = null;
@@ -65,7 +77,7 @@ class AudioService
         }
 
         if (empty($sopMap)) {
-            return null;
+            return ['audio_url' => null, 'cache_key' => null];
         }
 
         // Extract meaningful domain-specific keywords from user query
@@ -86,10 +98,9 @@ class AudioService
 
         // Must have at least 1 meaningful domain keyword to match an SOP
         if (empty($queryKeywords)) {
-            return null;
+            return ['audio_url' => null, 'cache_key' => null];
         }
 
-        // Helper to verify that the matched SOP item actually shares keywords with the user's query
         $matchesQuery = function (array $item) use ($queryKeywords): bool {
             $haystack = mb_strtolower(($item['title'] ?? '') . ' ' . ($item['slug'] ?? ''));
             $hits = 0;
@@ -101,6 +112,21 @@ class AudioService
             return $hits >= 1;
         };
 
+        $buildRoute = function (array $item): array {
+            $slug = $item['slug'] ?? '';
+            $engine = $item['engine'] ?? '';
+            // Only serve pre-generated static SOP MP3 if it is the clean v3 with-timestamps build
+            if ($engine === 'elevenlabs-creator-with-timestamps' && !empty($item['audio_url'])) {
+                $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
+                if (file_exists($pubFile) && filesize($pubFile) > 1024) {
+                    return ['audio_url' => $item['audio_url'] . '?v=3', 'cache_key' => null];
+                }
+            }
+            // Otherwise use a shared permanent SOP cache key -> generated ONCE on first click, 0 credits forever after!
+            $key = 'sop_v3_' . substr(md5($slug ?: ($item['title'] ?? '')), 0, 12);
+            return ['audio_url' => null, 'cache_key' => $key];
+        };
+
         // 1. Check against source item names from RAG (ONLY if query also matches that SOP!)
         if (!empty($sourceItems) && is_array($sourceItems)) {
             foreach ($sourceItems as $src) {
@@ -109,11 +135,7 @@ class AudioService
                 $cleanName = trim($cleanName);
 
                 if (isset($sopMap[$cleanName]) && $matchesQuery($sopMap[$cleanName])) {
-                    $item = $sopMap[$cleanName];
-                    $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
-                    if (file_exists($pubFile) && filesize($pubFile) > 1024) {
-                        return $item['audio_url'] . '?v=3';
-                    }
+                    return $buildRoute($sopMap[$cleanName]);
                 }
 
                 foreach ($sopMap as $key => $item) {
@@ -121,10 +143,7 @@ class AudioService
                         $itemTitle = mb_strtolower($item['title']);
                         if (!empty($cleanName) && (str_contains($cleanName, $itemTitle) || str_contains($itemTitle, $cleanName))) {
                             if ($matchesQuery($item)) {
-                                $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
-                                if (file_exists($pubFile) && filesize($pubFile) > 1024) {
-                                    return $item['audio_url'];
-                                }
+                                return $buildRoute($item);
                             }
                         }
                     }
@@ -137,15 +156,12 @@ class AudioService
             if (isset($item['title'])) {
                 $tLower = mb_strtolower($item['title']);
                 if ($key === $qLower || $tLower === $qLower) {
-                    $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
-                    if (file_exists($pubFile) && filesize($pubFile) > 1024) {
-                        return $item['audio_url'] . '?v=3';
-                    }
+                    return $buildRoute($item);
                 }
             }
         }
 
-        return null;
+        return ['audio_url' => null, 'cache_key' => null];
     }
 
     /**
@@ -593,10 +609,16 @@ class AudioService
             '/\bPDAM\b/i' => 'pé-dé-a-èm',
             '/\bBPJS\b/i' => 'bé-pé-jé-ès',
             '/\bAI\b/' => 'a-i',
+            '/&/' => ' dan ',
             '/\b0\s*menit\b/i' => 'nol menit atau langsung terbit',
             '/\b15\s*menit\b/i' => 'lima belas menit',
             '/\bRp\.?\s*0\b/i' => 'nol rupiah atau gratis',
+            '/\bRp\.?\s*10\.?000\b/i' => 'sepuluh ribu rupiah',
+            '/\bRp\.?\s*16\.?800\b/i' => 'enam belas ribu delapan ratus rupiah',
             '/\bRp\.?\s*30\.?000\b/i' => 'tiga puluh ribu rupiah',
+            '/\bRp\.?\s*50\.?000\b/i' => 'lima puluh ribu rupiah',
+            '/\bRp\.?\s*75\.?000\b/i' => 'tujuh puluh lima ribu rupiah',
+            '/\bRp\.?\s*80\.?000\b/i' => 'delapan puluh ribu rupiah',
             '/\bRp\.?\s*([0-9\.]+)\b/i' => 'rupiah $1',
             '/\bs\/d\b/i' => 'sampai dengan',
             '/\bdll\b/i' => 'dan lain-lain',
