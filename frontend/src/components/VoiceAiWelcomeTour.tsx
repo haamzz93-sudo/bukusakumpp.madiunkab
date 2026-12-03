@@ -268,6 +268,15 @@ export const VoiceAiWelcomeTour: React.FC<VoiceAiWelcomeTourProps> = ({
     }
   }, [safeStepIndex, isOpen, isMuted]);
 
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: isOpen && isPlaying && !isMuted } }));
+    return () => {
+      if (isOpen && isPlaying) {
+        window.dispatchEvent(new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: false } }));
+      }
+    };
+  }, [isOpen, isPlaying, isMuted]);
+
   const isScrollingRef = useRef(false);
   const scrollEndTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 

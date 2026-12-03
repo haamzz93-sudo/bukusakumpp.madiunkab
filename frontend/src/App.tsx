@@ -12,6 +12,7 @@ import { CloudflareMadiunVerification } from './components/CloudflareMadiunVerif
 import { WhatsAppIcon } from './components/WhatsAppIcon';
 import { VoiceNoteRecorder } from './components/VoiceNoteRecorder';
 import { VoiceAiWelcomeTour } from './components/VoiceAiWelcomeTour';
+import { BupatiVtuberWidget } from './components/BupatiVtuberWidget';
 import { AudioLines, Play, X } from 'lucide-react';
 import { ChatMessage, Perizinan, KategoriPerizinan } from './types/perizinan';
 import { askHybridAi, sendVoiceNoteAi } from './services/hybridAiService';
@@ -713,6 +714,9 @@ export const App: React.FC = () => {
         onSimulateSearch={handleSimulateTourSearch}
         onBackToHome={handleBackToHome}
       />
+
+      {/* Transparent Draggable & Zoomable VTuber Mascot of Bapak Bupati */}
+      <BupatiVtuberWidget />
 
     </div>
   );
