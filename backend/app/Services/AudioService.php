@@ -252,6 +252,11 @@ class AudioService
         if ($rateLimiter->canUseElevenLabs() && $this->tryGenerateElevenLabsSpeech($briefingText, $filePath)) {
             $rateLimiter->recordElevenLabsUsage();
             @copy($filePath, $publicFilePath);
+            $visSrc = preg_replace('/\.mp3$/', '.visemes.json', $filePath);
+            $visDst = preg_replace('/\.mp3$/', '.visemes.json', $publicFilePath);
+            if ($visSrc && file_exists($visSrc)) {
+                @copy($visSrc, $visDst);
+            }
             return "/api/audio/{$filename}";
         }
 
@@ -377,7 +382,8 @@ class AudioService
             $cleanText = mb_substr($cleanText, 0, 597) . '...';
         }
 
-        $url = "https://api.elevenlabs.io/v1/text-to-speech/{$voiceId}";
+        // Use /with-timestamps so we get exact millisecond character alignment for real-time A-I-U-E-O lip-sync (0 extra credits!)
+        $url = "https://api.elevenlabs.io/v1/text-to-speech/{$voiceId}/with-timestamps";
         $payload = json_encode([
             'text' => $cleanText,
             'model_id' => 'eleven_multilingual_v2',
@@ -397,7 +403,7 @@ class AudioService
             CURLOPT_HTTPHEADER => [
                 'Content-Type: application/json',
                 "xi-api-key: {$apiKey}",
-                'Accept: audio/mpeg'
+                'Accept: application/json'
             ],
             CURLOPT_TIMEOUT => 25,
             CURLOPT_CONNECTTIMEOUT => 5,
@@ -405,16 +411,71 @@ class AudioService
             CURLOPT_SSL_VERIFYHOST => false
         ]);
 
-        $audioBytes = curl_exec($ch);
+        $rawResp = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        if ($httpCode === 200 && !empty($audioBytes) && strlen($audioBytes) > 1024) {
-            file_put_contents($filePath, $audioBytes);
-            return true;
+        if ($httpCode === 200 && !empty($rawResp)) {
+            $decoded = json_decode($rawResp, true);
+            if (!empty($decoded['audio_base64'])) {
+                $audioBytes = base64_decode($decoded['audio_base64']);
+                if (!empty($audioBytes) && strlen($audioBytes) > 1024) {
+                    file_put_contents($filePath, $audioBytes);
+                    // Save exact A-I-U-E-O viseme timeline alongside MP3
+                    if (!empty($decoded['alignment']['characters']) && !empty($decoded['alignment']['character_start_times_seconds'])) {
+                        $visemes = $this->buildVisemeTimeline(
+                            $decoded['alignment']['characters'],
+                            $decoded['alignment']['character_start_times_seconds'],
+                            $decoded['alignment']['character_end_times_seconds'] ?? []
+                        );
+                        $visFile = preg_replace('/\.mp3$/', '.visemes.json', $filePath);
+                        if ($visFile) {
+                            @file_put_contents($visFile, json_encode($visemes));
+                        }
+                    }
+                    return true;
+                }
+            }
         }
 
         return false;
+    }
+
+    /**
+     * Convert ElevenLabs character alignment into compact A/I/O/E/C viseme timeline [[start, end, code], ...]
+     */
+    private function buildVisemeTimeline(array $chars, array $starts, array $ends): array
+    {
+        $timeline = [];
+        $count = min(count($chars), count($starts));
+        for ($i = 0; $i < $count; $i++) {
+            $ch = mb_strtolower((string)$chars[$i]);
+            $s = round((float)$starts[$i], 3);
+            $e = isset($ends[$i]) ? round((float)$ends[$i], 3) : round($s + 0.06, 3);
+
+            if ($ch === 'a' || $ch === 'á') {
+                $v = 'A';
+            } elseif ($ch === 'o' || $ch === 'u' || $ch === 'w') {
+                $v = 'O';
+            } elseif ($ch === 'i' || $ch === 'y') {
+                $v = 'I';
+            } elseif ($ch === 'e' || $ch === 'é' || $ch === 'è') {
+                $v = 'E';
+            } elseif (preg_match('/^[\s\.,!?;:\-mpb]$/u', $ch)) {
+                $v = 'C';
+            } else {
+                $v = 'E';
+            }
+
+            // Merge consecutive identical visemes for super compact JSON
+            $lastIdx = count($timeline) - 1;
+            if ($lastIdx >= 0 && $timeline[$lastIdx][2] === $v && ($s - $timeline[$lastIdx][1]) < 0.04) {
+                $timeline[$lastIdx][1] = max($timeline[$lastIdx][1], $e);
+            } else {
+                $timeline[] = [$s, $e, $v];
+            }
+        }
+        return $timeline;
     }
 
     /**

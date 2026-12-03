@@ -1,8 +1,12 @@
 /**
- * Real-time Web Audio API vocal amplitude analyzer for Bupati VTuber Lip-Sync.
- * Connects safely once per HTMLAudioElement and emits 'bupati-vtuber-speech' events
- * with exact vocal energy level (0.0 to 1.0) on every animation frame.
+ * Real-time 60fps Viseme + Web Audio API Lip-Sync engine for Bupati VTuber.
+ * Combines ElevenLabs character-timestamp viseme timelines (.visemes.json)
+ * with live Web Audio API vocal amplitude gating (forces closed lips on silences).
  */
+
+export type VisemeCode = 'C' | 'A' | 'O' | 'I' | 'E';
+
+type VisemeEntry = [number, number, VisemeCode];
 
 interface AudioBinding {
   ctx: AudioContext;
@@ -11,6 +15,7 @@ interface AudioBinding {
 }
 
 const bindings = new WeakMap<HTMLAudioElement, AudioBinding>();
+const visemeCache = new Map<string, VisemeEntry[] | null>();
 
 function ensureBinding(audio: HTMLAudioElement): AudioBinding | null {
   try {
@@ -22,14 +27,16 @@ function ensureBinding(audio: HTMLAudioElement): AudioBinding | null {
       return existing;
     }
 
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
 
     const ctx = new AudioCtx();
     const source = ctx.createMediaElementSource(audio);
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 256;
-    analyser.smoothingTimeConstant = 0.45;
+    analyser.smoothingTimeConstant = 0.4;
 
     source.connect(analyser);
     analyser.connect(ctx.destination);
@@ -43,23 +50,73 @@ function ensureBinding(audio: HTMLAudioElement): AudioBinding | null {
   }
 }
 
+async function fetchVisemesForAudio(audioUrl: string): Promise<VisemeEntry[] | null> {
+  if (!audioUrl || !audioUrl.includes('.mp3')) return null;
+  const visUrl = audioUrl.replace(/\.mp3(\?.*)?$/, '.visemes.json');
+  if (visemeCache.has(visUrl)) {
+    return visemeCache.get(visUrl) ?? null;
+  }
+  try {
+    const res = await fetch(visUrl);
+    if (!res.ok) {
+      visemeCache.set(visUrl, null);
+      return null;
+    }
+    const data = (await res.json()) as VisemeEntry[];
+    if (Array.isArray(data) && data.length > 0) {
+      visemeCache.set(visUrl, data);
+      return data;
+    }
+  } catch {
+    // ignore missing timeline
+  }
+  visemeCache.set(visUrl, null);
+  return null;
+}
+
+function lookupViseme(timeline: VisemeEntry[], timeSec: number): VisemeCode {
+  // Binary search for current timeSec
+  let lo = 0;
+  let hi = timeline.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const [s, e, code] = timeline[mid];
+    if (timeSec < s) {
+      hi = mid - 1;
+    } else if (timeSec > e) {
+      lo = mid + 1;
+    } else {
+      return code;
+    }
+  }
+  return 'C';
+}
+
 export function startVtuberAudioSync(audio: HTMLAudioElement | null, isActive: boolean): () => void {
   if (!audio || !isActive) {
-    window.dispatchEvent(new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: false, level: 0 } }));
+    window.dispatchEvent(
+      new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: false, level: 0, viseme: 'C' } })
+    );
     return () => {};
   }
 
   const binding = ensureBinding(audio);
   let rafId = 0;
   let stopped = false;
+  let timeline: VisemeEntry[] | null = null;
+
+  const srcUrl = audio.currentSrc || audio.getAttribute('src') || '';
+  fetchVisemesForAudio(srcUrl).then((loaded) => {
+    if (!stopped) timeline = loaded;
+  });
 
   const tick = () => {
     if (stopped) return;
 
+    const playing = !audio.paused && !audio.ended;
     let level = 0;
-    if (binding && !audio.paused && !audio.ended) {
+    if (binding && playing) {
       binding.analyser.getByteFrequencyData(binding.data);
-      // Human voice fundamental + formants (~100Hz - 3500Hz -> bins 1..24 at 44.1kHz)
       let sum = 0;
       const startBin = 1;
       const endBin = Math.min(24, binding.data.length);
@@ -67,13 +124,25 @@ export function startVtuberAudioSync(audio: HTMLAudioElement | null, isActive: b
         sum += binding.data[i];
       }
       const avg = sum / Math.max(1, endBin - startBin);
-      // Normalize (silence ~0-8, normal speech ~25-95)
       level = Math.max(0, Math.min(1, (avg - 8) / 75));
+    }
+
+    let viseme: VisemeCode = 'C';
+    if (playing) {
+      if (binding && level < 0.04) {
+        // Real audio pause/silence -> close lips cleanly
+        viseme = 'C';
+      } else if (timeline) {
+        viseme = lookupViseme(timeline, audio.currentTime);
+      } else {
+        // Fallback amplitude mapping when no timeline is available
+        viseme = level >= 0.25 ? 'A' : level >= 0.12 ? 'E' : 'C';
+      }
     }
 
     window.dispatchEvent(
       new CustomEvent('bupati-vtuber-speech', {
-        detail: { isSpeaking: !audio.paused && !audio.ended, level },
+        detail: { isSpeaking: playing, level, viseme },
       })
     );
 
@@ -85,6 +154,8 @@ export function startVtuberAudioSync(audio: HTMLAudioElement | null, isActive: b
   return () => {
     stopped = true;
     cancelAnimationFrame(rafId);
-    window.dispatchEvent(new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: false, level: 0 } }));
+    window.dispatchEvent(
+      new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: false, level: 0, viseme: 'C' } })
+    );
   };
 }

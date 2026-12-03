@@ -1,22 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ZoomIn, ZoomOut, Minimize2, Move, AudioLines } from 'lucide-react';
+import type { VisemeCode } from '../utils/vtuberAudioSync';
 
 export const BupatiVtuberWidget: React.FC = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
-  const [mouthFrame, setMouthFrame] = useState<0 | 1 | 2>(0);
+  const [viseme, setViseme] = useState<VisemeCode>('C');
   const [zoom, setZoom] = useState<number>(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 640) return 0.75;
     return 1.0;
   });
 
-  // Preload transparent ElevenLabs HeyGen idle, blink & full speaking animation
+  // Preload all genuine ElevenLabs HeyGen Avatar 6 viseme frames (C, A, O, I, E + Blink)
   useEffect(() => {
     const frames = [
       '/avatar/bupati_heygen_idle.png?v=2',
-      '/avatar/bupati_heygen_blink.png?v=1',
-      '/avatar/bupati_heygen_talk.webp?v=1',
+      '/avatar/bupati_heygen_blink.png?v=2',
+      '/avatar/bupati_viseme_A.png?v=1',
+      '/avatar/bupati_viseme_O.png?v=1',
+      '/avatar/bupati_viseme_I.png?v=1',
+      '/avatar/bupati_viseme_E.png?v=1',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -53,22 +57,16 @@ export const BupatiVtuberWidget: React.FC = () => {
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{ startX: number; startY: number; origLeft: number; origBottom: number } | null>(null);
 
-  // Listen to global audio playback + vocal amplitude events from VoiceNotePlayer & VoiceAiWelcomeTour
+  // Listen to global audio playback + exact A-I-U-E-O viseme events from VoiceNotePlayer & VoiceAiWelcomeTour
   useEffect(() => {
     const handleSpeech = (e: Event) => {
-      const custom = e as CustomEvent<{ isSpeaking?: boolean; level?: number }>;
+      const custom = e as CustomEvent<{ isSpeaking?: boolean; level?: number; viseme?: VisemeCode }>;
       const speaking = Boolean(custom.detail?.isSpeaking);
       const lvl = typeof custom.detail?.level === 'number' ? custom.detail.level : 0;
+      const v: VisemeCode = custom.detail?.viseme ?? 'C';
       setIsSpeaking(speaking);
       setAudioLevel(lvl);
-
-      if (!speaking || lvl < 0.06) {
-        setMouthFrame(0);
-      } else if (lvl < 0.22) {
-        setMouthFrame(1);
-      } else {
-        setMouthFrame(2);
-      }
+      setViseme(speaking ? v : 'C');
     };
     window.addEventListener('bupati-vtuber-speech', handleSpeech);
     return () => window.removeEventListener('bupati-vtuber-speech', handleSpeech);
@@ -208,13 +206,19 @@ export const BupatiVtuberWidget: React.FC = () => {
           />
         )}
 
-        {/* Transparent ElevenLabs HeyGen Avatar 6 Character (Full Talking + Blinking Animation) */}
+        {/* Transparent ElevenLabs HeyGen Avatar 6 Character (Live 60fps A-I-U-E-O Viseme Sync + Natural Blink) */}
         <img
           src={
-            isSpeaking
-              ? '/avatar/bupati_heygen_talk.webp?v=1'
+            isSpeaking && viseme === 'A'
+              ? '/avatar/bupati_viseme_A.png?v=1'
+              : isSpeaking && viseme === 'O'
+              ? '/avatar/bupati_viseme_O.png?v=1'
+              : isSpeaking && viseme === 'I'
+              ? '/avatar/bupati_viseme_I.png?v=1'
+              : isSpeaking && viseme === 'E'
+              ? '/avatar/bupati_viseme_E.png?v=1'
               : isBlinking
-              ? '/avatar/bupati_heygen_blink.png?v=1'
+              ? '/avatar/bupati_heygen_blink.png?v=2'
               : '/avatar/bupati_heygen_idle.png?v=2'
           }
           alt="H. Hari Wuryanto — Bupati Madiun"
