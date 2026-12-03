@@ -68,13 +68,13 @@ class LlmService
             return null;
         }
 
-        // Build context block from top 2 retrieved pages (optimized for fast LLM inference)
+        // Build context block from top 2 retrieved pages with full SOP text (never chop Alur/Waktu/Biaya)
         $contextText = "";
         $topChunks = array_slice($contextChunks, 0, 2);
         foreach ($topChunks as $idx => $chunk) {
             $contextText .= "--- DOKUMEN RUJUKAN RESMI " . ($idx + 1) . " (Buku Saku MPP 2026 - Halaman {$chunk['page']} | Instansi: {$chunk['agency']}) ---\n";
             $contextText .= "Judul/Layanan: {$chunk['title']}\n";
-            $contextText .= "Isi Standar Pelayanan:\n" . substr($chunk['content'], 0, 800) . "\n\n";
+            $contextText .= "Isi Standar Pelayanan:\n" . mb_substr((string)$chunk['content'], 0, 2600) . "\n\n";
         }
 
         $basePrompt = !empty($this->customSystemPrompt) 
@@ -126,23 +126,35 @@ class LlmService
             $response = $this->callGeminiApi('gemini-1.5-flash', $systemInstruction, $prompt);
         }
 
-        // Integrity Verification: Pastikan jawaban 100% utuh dan tidak terpotong di tengah kalimat
+        // Integrity Verification: Pastikan jawaban 100% utuh dan tidak terpotong di tengah bagian SOP
         if (!empty($response)) {
             $trimmed = trim($response);
-            $incompleteEndings = ['mengenai', 'adalah', 'dan', 'atau', 'pada', 'dengan', 'yaitu', 'seperti', 'berikut:', 'berikut', '---'];
+            $lowerTrim = mb_strtolower($trimmed);
+            $incompleteEndings = ['mengenai', 'adalah', 'dan', 'atau', 'pada', 'dengan', 'yaitu', 'seperti', 'berikut:', 'berikut', '---', ':'];
             $isCutOff = false;
             foreach ($incompleteEndings as $ending) {
-                if (str_ends_with(strtolower($trimmed), $ending) || str_ends_with(strtolower($trimmed), $ending . '..') || str_ends_with(strtolower($trimmed), $ending . '...')) {
+                if (str_ends_with($lowerTrim, $ending) || str_ends_with($lowerTrim, $ending . '..') || str_ends_with($lowerTrim, $ending . '...')) {
                     $isCutOff = true;
                     break;
                 }
             }
 
-            if ($isCutOff || (strlen($trimmed) < 250 && !str_ends_with($trimmed, '.') && !str_ends_with($trimmed, '!') && !str_ends_with($trimmed, '?') && !str_ends_with($trimmed, '"') && !str_ends_with($trimmed, '`'))) {
-                // Jawaban terpotong! Lakukan panggilan lanjutan untuk melengkapi hingga 100% tuntas
-                $continuePrompt = "Jawaban sebelumnya terpotong pada kalimat: \"" . substr($trimmed, -100) . "\".\nSilakan tuliskan jawaban secara LENGKAP dan TUNTAS 100% dari awal sampai akhir mengenai: {$query}";
-                $retryRes = $this->callGeminiApi($this->model, $systemInstruction, $continuePrompt);
-                if (!empty($retryRes) && strlen(trim($retryRes)) > strlen($trimmed)) {
+            // Detect SOP answers that stopped after Persyaratan without Alur / Waktu / Biaya
+            $missingSopSections = false;
+            if (!empty($topChunks)) {
+                $asksProcedureOrFull = (bool)preg_match('/(syarat|alur|prosedur|cara|biaya|waktu|mutasi|izin|pelayanan|penerbitan)/iu', $query);
+                $hasAlur = (bool)preg_match('/(alur|prosedur|tahapan|mekanisme)/iu', $lowerTrim);
+                $hasBiayaOrWaktu = (bool)preg_match('/(biaya|gratis|rp\s*0|waktu\s+layanan|jangka\s+waktu|hari\s+kerja|menit)/iu', $lowerTrim);
+                if ($asksProcedureOrFull && (!$hasAlur || !$hasBiayaOrWaktu)) {
+                    $missingSopSections = true;
+                }
+            }
+
+            if ($isCutOff || $missingSopSections || (mb_strlen($trimmed) < 200 && !empty($topChunks) && !preg_match('/[\.\!\?\"\`]$/u', $trimmed))) {
+                $continuePrompt = "Tuliskan ulang jawaban secara LENGKAP, UTUH, dan TUNTAS 100% (WAJIB mencakup: Persyaratan Administratif & Teknis, Alur Prosedur lengkap, Waktu Layanan, Biaya resmi, serta Kontak Loket) untuk pertanyaan: {$query}";
+                $retryModel = ($this->model !== $this->fallbackModel) ? $this->fallbackModel : $this->model;
+                $retryRes = $this->callGeminiApi($retryModel, $systemInstruction, $continuePrompt);
+                if (!empty($retryRes) && mb_strlen(trim($retryRes)) > mb_strlen($trimmed)) {
                     $response = $retryRes;
                 }
             }
@@ -201,6 +213,23 @@ class LlmService
         }
 
         $resData = json_decode($rawResponse, true);
-        return $resData['candidates'][0]['content']['parts'][0]['text'] ?? null;
+        $parts = $resData['candidates'][0]['content']['parts'] ?? [];
+        if (empty($parts) || !is_array($parts)) {
+            return null;
+        }
+
+        // Join all non-thought text parts so multi-part responses are never truncated
+        $fullText = '';
+        foreach ($parts as $part) {
+            if (!empty($part['thought'])) {
+                continue;
+            }
+            if (isset($part['text']) && is_string($part['text'])) {
+                $fullText .= $part['text'];
+            }
+        }
+
+        $fullText = trim($fullText);
+        return $fullText !== '' ? $fullText : null;
     }
 }
