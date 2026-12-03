@@ -49,8 +49,8 @@ class AudioService
 
         $qLower = mb_strtolower(trim($query));
 
-        // Guard: Never hijack general/non-SOP questions (e.g. "siapa presiden", "jam buka", "alamat")
-        if (preg_match('/(siapa\s+presiden|siapa\s+bupati|siapa\s+wakil|jam\s+buka|jam\s+operasional|alamat\s+mpp|lokasi\s+mpp|halo|selamat\s+pagi|assalamualaikum)/iu', $qLower)) {
+        // Guard: Never hijack general/non-SOP questions (typo-tolerant for presiden/presdien, bupati, siapa, etc.)
+        if (preg_match('/(\bsiapa\b|\bkapan\b|\bkenapa\b|\bmengapa\b|presid|presdi|bupati|gubernur|menteri|ibukota|ibu\s+kota|sejarah|cuaca|berita|jam\s+buka|jam\s+operasional|alamat\s+mpp|lokasi\s+mpp|\bhalo\b|selamat\s+pagi|assalamualaikum)/iu', $qLower)) {
             return null;
         }
 
@@ -68,7 +68,7 @@ class AudioService
             return null;
         }
 
-        // Extract meaningful keywords from user query
+        // Extract meaningful domain-specific keywords from user query
         $rawTokens = preg_split('/[^\p{L}\p{N}]+/u', $qLower, -1, PREG_SPLIT_NO_EMPTY);
         $stopWords = [
             'apa', 'saja', 'syarat', 'syaratnya', 'cara', 'bagaimana', 'gimana', 'alur',
@@ -76,9 +76,13 @@ class AudioService
             'bikin', 'buat', 'membuat', 'daftar', 'mendaftar', 'di', 'ke', 'dari', 'dan',
             'yang', 'untuk', 'madiun', 'kabupaten', 'buku', 'saku', 'mpp', 'mau', 'bisa',
             'tolong', 'tanya', 'berkas', 'dokumen', 'berapa', 'biaya', 'lama', 'waktu',
-            'saat', 'ini', 'sekarang', 'siapa', 'dimana', 'kapan', 'terbaru', 'resmi'
+            'saat', 'ini', 'sekarang', 'siapa', 'dimana', 'kapan', 'terbaru', 'resmi',
+            'indonesia', 'republik', 'negara', 'warga', 'daerah', 'kota', 'jawa', 'timur',
+            'baru', 'umum', 'publik', 'layanan', 'surat', 'keterangan', 'permohonan',
+            'pendaftaran', 'pengajuan', 'konsultasi', 'sertifikasi', 'orang', 'tahun',
+            'bulan', 'hari', 'nomor', 'tentang', 'adalah', 'itu', 'presiden', 'presdien'
         ];
-        $queryKeywords = array_values(array_filter($rawTokens, fn($t) => !in_array($t, $stopWords) && mb_strlen($t) >= 2));
+        $queryKeywords = array_values(array_filter($rawTokens, fn($t) => !in_array($t, $stopWords) && mb_strlen($t) >= 2 && !ctype_digit($t)));
 
         // Must have at least 1 meaningful domain keyword to match an SOP
         if (empty($queryKeywords)) {
@@ -487,7 +491,7 @@ class AudioService
         $clean = preg_replace('/https?:\/\/\S+/', '', $text);
         $clean = preg_replace('/[*#_`\[\]\(\)]+/', ' ', $clean);
         $clean = trim(preg_replace('/\s+/', ' ', $clean));
-        if (mb_strlen($clean) <= 240) {
+        if (mb_strlen($clean) <= 320) {
             return $this->formatForSpokenSpeech($clean);
         }
 

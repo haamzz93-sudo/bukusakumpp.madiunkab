@@ -91,7 +91,7 @@ Aturan Penting:
   stat3Value: '24 Jam',
   stat3Label: 'Dapat diakses kapan saja',
   stat4Value: '2,4 dtk',
-  stat4Label: 'Rata-rata waktu respon',
+  stat4Label: 'Rata-rata waktu respons',
 
   whatsappNumber: '0811-3778-776',
   phone: '(0351) 497206',

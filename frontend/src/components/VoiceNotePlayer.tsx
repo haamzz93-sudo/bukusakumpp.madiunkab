@@ -191,10 +191,10 @@ export const VoiceNotePlayer: React.FC<VoiceNotePlayerProps> = ({
 
           <div>
             <div className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-              <span>{isAssistant ? 'VoiceAI Buku Saku' : 'Pesan Suara Anda'}</span>
+              <span>{isAssistant ? 'Panduan Suara Buku Saku' : 'Pesan Suara Anda'}</span>
             </div>
             <span className="text-[10px] text-emerald-400 font-medium">
-              {isAssistant ? 'Standar Pelayanan Resmi MPP' : 'Rekaman Suara Pengguna'}
+              {isAssistant ? 'Informasi Resmi MPP Kab. Madiun' : 'Rekaman Suara Pengguna'}
             </span>
           </div>
         </div>

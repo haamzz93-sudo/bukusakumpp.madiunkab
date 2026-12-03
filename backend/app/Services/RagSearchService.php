@@ -184,11 +184,14 @@ class RagSearchService
             array_unshift($scoredPages, $mppOfficialChunk);
         }
 
-        $topChunks = array_slice($scoredPages, 0, 4);
+        $isGeneralKnowledge = (bool)preg_match('/(\bsiapa\b|presid|presdi|gubernur|menteri|ibukota|ibu\s+kota|sejarah|cuaca|berita)/iu', $cleanQ);
 
-        // Fallback default chunks if no specific match found
-        if (empty($topChunks)) {
-            $topChunks = array_slice($this->pages, 3, 3);
+        $topChunks = array_slice($scoredPages, 0, 4);
+        $topScore = $topChunks[0]['score'] ?? 0;
+
+        // If query is general knowledge or has no real SOP match, don't attach unrelated SOP documents
+        if ($isGeneralKnowledge || (!$isGeneralMppInfo && $topScore < 90)) {
+            $topChunks = [];
         }
 
         // Construct source items citing actual PDF pages with authentic portal URLs
@@ -249,7 +252,7 @@ class RagSearchService
         }
 
         // Deterministic Fallback if LLM API is unavailable
-        $primaryChunk = $topChunks[0];
+        $primaryChunk = $topChunks[0] ?? ($this->pages[3] ?? ['page' => 1, 'title' => 'Layanan MPP Kabupaten Madiun', 'agency' => 'DPMPTSP Kabupaten Madiun', 'content' => 'Informasi resmi layanan Mal Pelayanan Publik Kabupaten Madiun.']);
         $cleanContent = trim(preg_replace('/\s+/', ' ', $primaryChunk['content']));
         if (mb_strlen($cleanContent) > 1200) {
             $lastPeriod = mb_strrpos(mb_substr($cleanContent, 0, 1200), '.');
@@ -282,6 +285,13 @@ class RagSearchService
 
     private function generateRelatedQuestions(string $query, array $chunks): array
     {
+        if (empty($chunks)) {
+            return [
+                'Bagaimana syarat izin buka warung kopi?',
+                'Apa saja persyaratan pembuatan KTP elektronik baru?',
+                'Jam berapa operasional loket MPP Kabupaten Madiun?'
+            ];
+        }
         $related = [];
         $agency = $chunks[0]['agency'] ?? 'MPP Kabupaten Madiun';
         

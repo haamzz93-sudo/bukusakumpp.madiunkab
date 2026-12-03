@@ -254,7 +254,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={onStartTour}
               className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 hover:text-white text-xs font-semibold shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
-              title="Putar Panduan Suara Interaktif (VoiceAI Tour)"
+              title="Putar Panduan Suara Interaktif"
             >
               <AudioLines className="w-3.5 h-3.5 text-emerald-400 animate-pulse shrink-0" />
               <span className="hidden xl:inline">Panduan Suara</span>
@@ -319,7 +319,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="w-full text-left px-3 py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 flex items-center gap-2.5 text-sm font-semibold border border-emerald-400/40"
             >
               <AudioLines className="w-4 h-4 text-emerald-400 animate-pulse shrink-0" />
-              <span>Putar Panduan Suara AI</span>
+              <span>Putar Panduan Suara</span>
             </button>
           )}
 

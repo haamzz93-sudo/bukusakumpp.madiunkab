@@ -17,9 +17,9 @@ export const BupatiVtuberWidget: React.FC = () => {
     const frames = [
       '/avatar/bupati_2d_idle.png?v=3',
       '/avatar/bupati_2d_blink.png?v=3',
-      '/avatar/bupati_2d_viseme_A.png?v=3',
-      '/avatar/bupati_2d_viseme_O.png?v=3',
-      '/avatar/bupati_2d_viseme_E.png?v=3',
+      '/avatar/bupati_2d_viseme_A.png?v=4',
+      '/avatar/bupati_2d_viseme_O.png?v=4',
+      '/avatar/bupati_2d_viseme_E.png?v=4',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -205,31 +205,61 @@ export const BupatiVtuberWidget: React.FC = () => {
           />
         )}
 
-        {/* Transparent 2D Live2D-style Bupati Character (60fps A-I-U-E-O Viseme Sync + Natural Blink) */}
-        <img
-          src={
-            isSpeaking && viseme === 'A'
-              ? '/avatar/bupati_2d_viseme_A.png?v=3'
-              : isSpeaking && viseme === 'O'
-              ? '/avatar/bupati_2d_viseme_O.png?v=3'
-              : isSpeaking && (viseme === 'E' || viseme === 'I')
-              ? '/avatar/bupati_2d_viseme_E.png?v=3'
-              : isBlinking
-              ? '/avatar/bupati_2d_blink.png?v=3'
-              : '/avatar/bupati_2d_idle.png?v=3'
-          }
-          alt="H. Hari Wuryanto — Bupati Madiun"
-          draggable={false}
-          className={`w-full h-auto object-contain transition-transform duration-150 ${
+        {/* Layered Transparent 2D Painted Portrait with Smooth Opacity Cross-Fade (Natural Live2D Lip-Sync + Blink) */}
+        <div
+          className={`relative w-full transition-transform duration-150 ${
             isSpeaking ? '' : 'vtuber-idle'
           }`}
           style={{
-            transform: isSpeaking ? `translateY(${(-audioLevel * 3).toFixed(1)}px)` : undefined,
+            transform: isSpeaking ? `translateY(${(-audioLevel * 2.2).toFixed(1)}px)` : undefined,
             filter: isSpeaking
               ? 'drop-shadow(0 0 14px rgba(16, 185, 129, 0.55)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45))'
               : 'drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4))',
           }}
-        />
+        >
+          <img
+            src="/avatar/bupati_2d_idle.png?v=3"
+            alt="H. Hari Wuryanto — Bupati Madiun"
+            draggable={false}
+            className="w-full h-auto object-contain block"
+          />
+          <img
+            src="/avatar/bupati_2d_blink.png?v=3"
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-75 ${
+              !isSpeaking && isBlinking ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          <img
+            src="/avatar/bupati_2d_viseme_A.png?v=4"
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-75 ${
+              isSpeaking && viseme === 'A' ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          <img
+            src="/avatar/bupati_2d_viseme_O.png?v=4"
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-75 ${
+              isSpeaking && viseme === 'O' ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          <img
+            src="/avatar/bupati_2d_viseme_E.png?v=4"
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-75 ${
+              isSpeaking && (viseme === 'E' || viseme === 'I') ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </div>
 
         {/* Compact Floating Nameplate */}
         <div className="mt-[-10px] relative z-10 px-3 py-1 rounded-2xl bg-slate-950/90 border border-emerald-400/40 backdrop-blur-md shadow-lg flex items-center gap-2">

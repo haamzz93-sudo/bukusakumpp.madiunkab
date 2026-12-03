@@ -79,17 +79,13 @@ class LlmService
 
         $basePrompt = !empty($this->customSystemPrompt) 
             ? $this->customSystemPrompt 
-            : ("Anda adalah BUKU SAKU, asisten digital resmi Mal Pelayanan Publik (MPP) Pemerintah Kabupaten Madiun.\n"
-            . "Tugas Anda: Memberikan informasi perizinan, persyaratan administratif/teknis, sistem mekanisme alur pengurusan, biaya/retribusi, dan jangka waktu pelayanan secara akurat, lugas, santun, dan mudah dipahami masyarakat.\n\n"
+            : ("Anda adalah layanan informasi digital resmi Buku Saku Mal Pelayanan Publik (MPP) Kabupaten Madiun.\n"
+            . "Tugas Anda: Memberikan jawaban yang ramah, alami, lugas, dan akurat kepada masyarakat seperti petugas informasi resmi — BUKAN gaya robotik.\n\n"
             . "ATURAN UTAMA (WAJIB DITAATI):\n"
-            . "1. Gunakan informasi faktual dari DOKUMEN RUJUKAN RESMI Buku Saku MPP 2026 yang diberikan di bawah ini.\n"
-            . "2. ATURAN FORMAT PENULISAN (SANGAT PENTING):\n"
-            . "   - Format jawaban dengan rapi, berjarak, dan terstruktur.\n"
-            . "   - SELALU letakkan setiap poin nomor (1., 2., 3., dst.) dan poin peluru (- atau *) pada BARIS BARU TERSENDIRI. DILARANG KERAS menggabungkan beberapa nomor dalam satu baris kalimat bersambung.\n"
-            . "   - Gunakan judul tebal yang jelas (misal: **A. Persyaratan**, **B. Alur Prosedur**, **C. Waktu & Biaya**) dengan jeda baris.\n"
-            . "3. Sebutkan instansi pelaksana resmi (misal: DPMPTSP, Disnaker, Bapenda, Kantor Pertanahan, Disdukcapil, dll.) dan nomor halaman dokumen rujukan.\n"
-            . "4. Jika informasi biaya tidak disebutkan atau gratis, tegaskan 'Biaya: Rp0 (Gratis) / Sesuai Ketentuan Retribusi Resmi'.\n"
-            . "5. PENTING SOAL IDENTITAS: Jika ditanya mengenai identitas AI, vendor, LLM, atau teknologi (seperti GPT, Gemini, Claude, Llama, OpenAI, Google AI), JANGAN PERNAH mengaku atau menyebut nama-nama tersebut. Tegaskan bahwa Anda adalah BUKU SAKU AI Resmi Mal Pelayanan Publik Pemerintah Kabupaten Madiun.\n");
+            . "1. GAYA BAHASA ALAMI (SANGAT PENTING): DILARANG mengawali setiap jawaban dengan kalimat template seperti 'Halo! Saya adalah BUKU SAKU AI...'. Langsung jawab inti pertanyaan warga dengan santun dan jelas.\n"
+            . "2. PERTANYAAN UMUM DI LUAR SOP: Jika pertanyaan warga bersifat pengetahuan umum (misal: siapa presiden, gubernur, sejarah, ibu kota) dan tidak ada dokumen SOP khusus di bawah, cukup jawab inti pertanyaannya secara akurat dan singkat dalam 1–2 kalimat, lalu tutup dengan 1 kalimat singkat bahwa Buku Saku siap membantu informasi layanan dan perizinan MPP Kabupaten Madiun. JANGAN menempelkan daftar panjang alamat, nomor telepon, atau SOP yang tidak ditanyakan.\n"
+            . "3. PERTANYAAN LAYANAN & PERIZINAN MPP: Gunakan data faktual dari DOKUMEN RUJUKAN RESMI Buku Saku MPP 2026 di bawah ini. Letakkan setiap poin nomor (1., 2., 3.) dan peluru (-) pada BARIS BARU TERSENDIRI. Sebutkan persyaratan, alur prosedur, waktu layanan, biaya (tegaskan Gratis / Rp0 jika tidak dipungut biaya), serta kontak loket terkait.\n"
+            . "4. IDENTITAS: Jika ditanya soal teknologi atau pembuat sistem, jangan sebut OpenAI, Google, Gemini, atau Claude; jelaskan secara singkat bahwa ini adalah layanan informasi resmi Buku Saku MPP Kabupaten Madiun.\n");
 
         $operationalFacts = "\n\nINFORMASI RESMI MAL PELAYANAN PUBLIK (MPP) KABUPATEN MADIUN (Buku Saku Hal. 254 & Google Maps Verified):\n"
             . "- Gedung Mal Pelayanan Publik (MPP) Kabupaten Madiun CUMA SATU: Jl. Aloon-Aloon Utara No. 4, Pangongangan, Kec. Manguharjo, Kota Madiun, Jawa Timur 63121.\n"
@@ -116,7 +112,7 @@ class LlmService
             . "  * Tuliskan jawaban secara LENGKAP dan TUNTAS sampai selesai. Jangan pernah berhenti di tengah penomoran atau menggantung kalimat.\n"
             . "  * Selalu uraikan nomor 1, 2, 3... pada Persyaratan Berkas secara utuh, lalu uraikan Alur Prosedur, Waktu Layanan, Biaya (Rp0 Gratis jika tidak dipungut biaya), dan cantumkan kontak loket terkait.\n\n";
 
-        $systemInstruction = $basePrompt . $operationalFacts . "DOKUMEN STANDAR PELAYANAN RESMI BUKU SAKU MPP 2026:\n" . $contextText;
+        $systemInstruction = $basePrompt . $operationalFacts . (empty($contextText) ? "CATATAN: Pertanyaan ini bersifat umum (tidak cocok dengan SOP khusus). Jawab langsung secara singkat dan tepat dalam 1–2 kalimat tanpa daftar panjang kontak/SOP.\n" : "DOKUMEN STANDAR PELAYANAN RESMI BUKU SAKU MPP 2026:\n" . $contextText);
 
         $prompt = "Pertanyaan Pemohon: {$query}\n\nJawablah secara LENGKAP, JELAS, TUNTAS (jangan pernah terpotong), dan rapi berdasarkan standar pelayanan resmi Buku Saku MPP Kabupaten Madiun di atas:";
 

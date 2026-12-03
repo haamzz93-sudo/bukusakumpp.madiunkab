@@ -92,9 +92,9 @@ const renderInlineMarkdown = (str: string): React.ReactNode => {
 };
 
 const FormattedMessageContent: React.FC<{ text: string; isSerif: boolean }> = ({ text, isSerif }) => {
-  // Normalize run-together lists: "Title 1. Step A 2. Step B" or "* Item A * Item B"
+  // Normalize run-together lists without breaking years (2024.) or postal codes (63121.)
   const normalized = text
-    .replace(/(\s+)(\d+\.\s+)/g, '\n$2')
+    .replace(/([:\n]\s*)(\d{1,2}\.\s+)/g, '$1\n$2')
     .replace(/(\s+)([\*\-•]\s+)/g, '\n$2')
     .replace(/\s*---\s*/g, '\n---\n');
 
@@ -136,8 +136,8 @@ const FormattedMessageContent: React.FC<{ text: string; isSerif: boolean }> = ({
           );
         }
 
-        // Numbered list item: 1. Item
-        const numMatch = line.match(/^(\d+)\.\s+(.*)/);
+        // Numbered list item: 1. Item (1-2 digits only so years like 2024. stay normal text)
+        const numMatch = line.match(/^(\d{1,2})\.\s+(.*)/);
         if (numMatch) {
           const num = numMatch[1];
           const content = numMatch[2];
@@ -366,12 +366,14 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                        <span>Dokumen Standar Pelayanan Resmi</span>
-                      </span>
-                    </div>
+                    {msg.sourceItems && msg.sourceItems.length > 0 && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                          <span>Standar Pelayanan Resmi</span>
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Clean Voice Note Player */}
@@ -393,12 +395,12 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
                         {loadingSpeech[msg.id] ? (
                           <>
                             <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
-                            <span>Menyiapkan VoiceAI Buku Saku...</span>
+                            <span>Menyiapkan panduan suara...</span>
                           </>
                         ) : (
                           <>
                             <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>Putar VoiceAI Buku Saku</span>
+                            <span>Putar Panduan Suara</span>
                           </>
                         )}
                       </button>
@@ -487,11 +489,11 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
 
                   {/* Yellow Official Disclaimer Box */}
                   <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed">
-                    <strong>Penting:</strong> Jawaban disusun otomatis dari dokumen standar pelayanan resmi Mal Pelayanan Publik (MPP) & DPMPTSP Kabupaten Madiun. Untuk keputusan hukum atau kasus administratif pribadi, mohon konfirmasi ke loket pelayanan terkait.
+                    <strong>Catatan:</strong> Informasi mengacu pada Standar Pelayanan Resmi Mal Pelayanan Publik (MPP) & DPMPTSP Kabupaten Madiun. Untuk verifikasi berkas pribadi, silakan konfirmasi langsung ke loket pelayanan terkait.
                   </div>
 
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">
-                    Mohon tidak menuliskan kata sandi, NIK sensitif, atau data rekening pribadi. Percakapan dicatat tanpa nama untuk evaluasi peningkatan pelayanan publik.
+                    Mohon tidak menuliskan kata sandi, NIK sensitif, atau data rekening pribadi.
                   </p>
 
                 </div>
@@ -513,7 +515,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
             {latestAssistantMessage?.relatedQuestions && latestAssistantMessage.relatedQuestions.length > 0 && (
               <div className="pt-2">
                 <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 uppercase tracking-wider">
-                  Mungkin ini yang ingin Anda tanyakan selanjutnya:
+                  Pertanyaan terkait:
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {latestAssistantMessage.relatedQuestions.map((q, idx) => (
@@ -568,7 +570,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
             <div className="rounded-2xl liquid-glass-sidebar p-5 space-y-4 shadow-xl border border-emerald-500/20 text-slate-900 dark:text-white">
               <div className="space-y-1">
                 <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-display">
-                  Belum Terbantu?
+                  Butuh Bantuan Langsung?
                 </div>
                 <h3 className="font-display font-bold text-base text-slate-900 dark:text-white">
                   Hubungi Loket MPP Langsung

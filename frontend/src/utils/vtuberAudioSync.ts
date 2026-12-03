@@ -104,6 +104,8 @@ export function startVtuberAudioSync(audio: HTMLAudioElement | null, isActive: b
   let rafId = 0;
   let stopped = false;
   let timeline: VisemeEntry[] | null = null;
+  let lastViseme: VisemeCode = 'C';
+  let lastVisemeAt = 0;
 
   const srcUrl = audio.currentSrc || audio.getAttribute('src') || '';
   fetchVisemesForAudio(srcUrl).then((loaded) => {
@@ -146,6 +148,20 @@ export function startVtuberAudioSync(audio: HTMLAudioElement | null, isActive: b
       } else {
         // Fallback amplitude mapping when no timeline is available
         viseme = level >= 0.25 ? 'A' : level >= 0.15 ? 'O' : level >= 0.06 ? 'E' : 'C';
+      }
+    }
+
+    // Smooth viseme transitions (hold each mouth shape >= 65ms so lips glide naturally without jitter)
+    const nowMs = performance.now();
+    if (!playing) {
+      lastViseme = 'C';
+      lastVisemeAt = nowMs;
+    } else if (viseme !== lastViseme) {
+      if (nowMs - lastVisemeAt >= 65) {
+        lastViseme = viseme;
+        lastVisemeAt = nowMs;
+      } else {
+        viseme = lastViseme;
       }
     }
 

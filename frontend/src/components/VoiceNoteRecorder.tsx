@@ -262,15 +262,15 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
           disabled={disabled}
           type="button"
           className="p-3.5 rounded-full bg-slate-900/95 hover:bg-slate-800 text-emerald-400 border border-emerald-400/50 shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-emerald-950/50 disabled:opacity-50"
-          title="Bicara dengan VoiceAI Buku Saku"
-          aria-label="Bicara dengan VoiceAI Buku Saku"
+          title="Tanya Lewat Suara"
+          aria-label="Tanya Lewat Suara"
         >
           <Mic className="w-7 h-7 drop-shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
         </button>
 
         {/* Floating Tooltip */}
         <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-slate-900/95 text-white text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-emerald-500/30 shadow-xl backdrop-blur-md">
-          VoiceAI Buku Saku
+          Tanya Lewat Suara
         </div>
       </div>
     );
@@ -299,7 +299,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
         disabled={disabled}
         type="button"
         className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-xl liquid-glass hover:bg-white/20 text-white/90 hover:text-white border border-white/25 hover:border-emerald-400/50 transition-all duration-300 cursor-pointer active:scale-95 shadow-md hover:shadow-[0_0_16px_rgba(16,185,129,0.3)] disabled:opacity-50 disabled:cursor-not-allowed group"
-        title="Bicara dengan Voice Note (VoiceAI Buku Saku)"
+        title="Kirim Pesan Suara"
       >
         <Mic className="w-5 h-5 text-emerald-300 group-hover:scale-110 transition-transform duration-200 drop-shadow-[0_0_6px_rgba(52,211,153,0.5)]" />
       </button>
