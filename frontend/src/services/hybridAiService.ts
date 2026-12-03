@@ -84,11 +84,11 @@ Silakan sampaikan pertanyaan Anda seputar perizinan usaha (OSS), BPHTB, PBB-P2, 
     ok: false,
     layer: 'error',
     via: 'offline',
-    answer: `Mohon maaf, sistem AI Gemini & RAG Backend sedang memproses data atau terjadi kendala koneksi ke server (${lastError || 'Timeout'}).
+    answer: `Mohon maaf, layanan informasi Buku Saku sedang sibuk atau terjadi kendala koneksi sementara (${lastError || 'Timeout'}).
 
 Silakan:
 1. Klik tombol **Tanya** kembali untuk mencoba ulang pencarian Anda.
-2. Jika masih berkendala, pastikan API Key Gemini di Pengaturan Admin telah aktif atau hubungi Helpdesk Layanan Mal Pelayanan Publik (MPP) Kabupaten Madiun via WhatsApp di **0811-3778-776**.`,
+2. Jika masih berkendala, silakan hubungi Helpdesk Layanan Mal Pelayanan Publik (MPP) Kabupaten Madiun via WhatsApp di **0811-3778-776**.`,
     source_items: [
       {
         name: 'Helpdesk Layanan Terpadu Mal Pelayanan Publik Kabupaten Madiun',

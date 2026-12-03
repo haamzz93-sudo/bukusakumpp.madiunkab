@@ -142,20 +142,34 @@ class LlmService
             // Detect SOP answers that stopped after Persyaratan without Alur / Waktu / Biaya
             $missingSopSections = false;
             if (!empty($topChunks)) {
+                $bodyAfterIntro = mb_substr($lowerTrim, min(140, mb_strlen($lowerTrim)));
                 $asksProcedureOrFull = (bool)preg_match('/(syarat|alur|prosedur|cara|biaya|waktu|mutasi|izin|pelayanan|penerbitan)/iu', $query);
-                $hasAlur = (bool)preg_match('/(alur|prosedur|tahapan|mekanisme)/iu', $lowerTrim);
-                $hasBiayaOrWaktu = (bool)preg_match('/(biaya|gratis|rp\s*0|waktu\s+layanan|jangka\s+waktu|hari\s+kerja|menit)/iu', $lowerTrim);
+                $hasAlur = (bool)preg_match('/(alur|prosedur|tahapan|mekanisme|mengambil\s+tiket|menyerahkan\s+berkas)/iu', $bodyAfterIntro);
+                $hasBiayaOrWaktu = (bool)preg_match('/(biaya|tarif|gratis|rp\s*0|waktu\s+(layanan|penyelesaian)|jangka\s+waktu|selesai\s+dalam)/iu', $bodyAfterIntro);
                 if ($asksProcedureOrFull && (!$hasAlur || !$hasBiayaOrWaktu)) {
                     $missingSopSections = true;
                 }
             }
 
             if ($isCutOff || $missingSopSections || (mb_strlen($trimmed) < 200 && !empty($topChunks) && !preg_match('/[\.\!\?\"\`]$/u', $trimmed))) {
-                $continuePrompt = "Tuliskan ulang jawaban secara LENGKAP, UTUH, dan TUNTAS 100% (WAJIB mencakup: Persyaratan Administratif & Teknis, Alur Prosedur lengkap, Waktu Layanan, Biaya resmi, serta Kontak Loket) untuk pertanyaan: {$query}";
-                $retryModel = ($this->model !== $this->fallbackModel) ? $this->fallbackModel : $this->model;
-                $retryRes = $this->callGeminiApi($retryModel, $systemInstruction, $continuePrompt);
-                if (!empty($retryRes) && mb_strlen(trim($retryRes)) > mb_strlen($trimmed)) {
-                    $response = $retryRes;
+                $continuePrompt = "Tuliskan jawaban secara LENGKAP, UTUH, dan TUNTAS 100% tanpa terpotong (WAJIB mencakup: Persyaratan Administratif & Teknis, Alur Prosedur lengkap dari awal sampai selesai, Waktu Layanan, Biaya resmi, serta Kontak Loket) untuk pertanyaan: {$query}";
+                $retryModels = array_values(array_unique(['gemini-flash-latest', $this->fallbackModel, $this->model]));
+                foreach ($retryModels as $rm) {
+                    $retryRes = $this->callGeminiApi($rm, $systemInstruction, $continuePrompt);
+                    if (!empty($retryRes) && mb_strlen(trim($retryRes)) > mb_strlen($trimmed) + 80) {
+                        $response = $retryRes;
+                        $trimmed = trim($response);
+                        break;
+                    }
+                }
+                // Deterministic safety net: if LLM STILL omitted Alur/Waktu/Biaya, append directly from official SOP chunk
+                $afterRetryLower = mb_strtolower($trimmed);
+                $afterRetryBody = mb_substr($afterRetryLower, min(140, mb_strlen($afterRetryLower)));
+                if (!empty($topChunks) && !preg_match('/(biaya|tarif|gratis|rp\s*0|waktu\s+(layanan|penyelesaian))/iu', $afterRetryBody)) {
+                    $rawChunk = (string)($topChunks[0]['content'] ?? '');
+                    if (preg_match('/(ALUR|PROSEDUR|MEKANISME|WAKTU|BIAYA)[\s\S]*/iu', $rawChunk, $m)) {
+                        $response = $trimmed . "\n\n**Alur Prosedur, Waktu & Biaya Resmi:**\n" . trim($m[0]);
+                    }
                 }
             }
         }

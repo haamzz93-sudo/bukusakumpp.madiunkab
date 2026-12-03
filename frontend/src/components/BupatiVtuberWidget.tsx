@@ -129,16 +129,16 @@ export const BupatiVtuberWidget: React.FC = () => {
         type="button"
         onClick={() => setIsMinimized(false)}
         style={{ left: `${pos.left}px`, bottom: `${pos.bottom}px` }}
-        className="fixed z-40 flex items-center gap-2 px-3 py-2 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/40 text-white shadow-xl backdrop-blur-md transition-all cursor-pointer group"
-        title="Tampilkan Karakter Bupati VTuber"
+        className="fixed z-40 flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-full bg-slate-900/95 hover:bg-slate-800 border border-emerald-500/40 text-white shadow-xl backdrop-blur-md transition-all cursor-pointer group"
+        title="Tampilkan Panduan Bupati Madiun"
       >
         <img
-          src="/avatar/bupati_heygen_idle.png?v=2"
-          alt="Bupati Madiun"
-          className="w-7 h-7 object-contain drop-shadow"
+          src="/avatar/bupati_2d_idle.png?v=3"
+          alt="H. Hari Wuryanto — Bupati Madiun"
+          className="w-8 h-8 object-contain object-top rounded-full bg-emerald-950/60 border border-emerald-400/40"
         />
         <span className="text-xs font-bold text-emerald-300 group-hover:text-emerald-200">
-          {isSpeaking ? 'Bupati Berbicara...' : 'Bupati VTuber'}
+          {isSpeaking ? 'Bupati Menyampaikan...' : 'Sapa Bupati Madiun'}
         </span>
         {isSpeaking && <AudioLines className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />}
       </button>
