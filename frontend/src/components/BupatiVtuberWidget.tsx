@@ -229,7 +229,7 @@ export const BupatiVtuberWidget: React.FC = () => {
             aria-hidden="true"
             draggable={false}
             className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-75 ${
-              !isSpeaking && isBlinking ? 'opacity-100' : 'opacity-0'
+              isBlinking && (!isSpeaking || viseme === 'C') ? 'opacity-100' : 'opacity-0'
             }`}
           />
           <img

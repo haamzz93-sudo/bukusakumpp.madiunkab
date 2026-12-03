@@ -117,22 +117,25 @@ export function startVtuberAudioSync(audio: HTMLAudioElement | null, isActive: b
 
     const playing = !audio.paused && !audio.ended;
     let level = 0;
+    let isSilentPause = false;
     if (binding && playing) {
       binding.analyser.getByteFrequencyData(binding.data);
       let sum = 0;
-      const startBin = 1;
-      const endBin = Math.min(24, binding.data.length);
+      // Focus strictly on human vocal speech band (~170Hz - 3.4kHz) so room hiss doesn't keep mouth open
+      const startBin = 2;
+      const endBin = Math.min(22, binding.data.length);
       for (let i = startBin; i < endBin; i++) {
         sum += binding.data[i];
       }
       const avg = sum / Math.max(1, endBin - startBin);
-      level = Math.max(0, Math.min(1, (avg - 8) / 75));
+      level = Math.max(0, Math.min(1, (avg - 16) / 72));
+      isSilentPause = level < 0.085;
     }
 
     let viseme: VisemeCode = 'C';
     if (playing) {
-      if (binding && level < 0.035) {
-        // Real audio pause/silence -> close lips cleanly
+      if (binding && isSilentPause) {
+        // Real vocal breath / comma / period pause -> close lips cleanly
         viseme = 'C';
       } else if (timeline && timeline.length > 0) {
         const lastEnd = timeline[timeline.length - 1][1];
@@ -142,20 +145,21 @@ export function startVtuberAudioSync(audio: HTMLAudioElement | null, isActive: b
           : audio.currentTime;
         viseme = lookupViseme(timeline, mappedTime);
         // Never freeze lips closed while real audio amplitude is actively speaking
-        if (viseme === 'C' && level >= 0.08) {
-          viseme = level >= 0.28 ? 'A' : level >= 0.16 ? 'O' : 'E';
+        if (viseme === 'C' && level >= 0.14) {
+          viseme = level >= 0.34 ? 'A' : level >= 0.22 ? 'O' : 'E';
         }
       } else {
         // Fallback amplitude mapping when no timeline is available
-        viseme = level >= 0.25 ? 'A' : level >= 0.15 ? 'O' : level >= 0.06 ? 'E' : 'C';
+        viseme = level >= 0.30 ? 'A' : level >= 0.18 ? 'O' : level >= 0.09 ? 'E' : 'C';
       }
     }
 
-    // Smooth viseme transitions (hold each mouth shape >= 65ms so lips glide naturally without jitter)
+    // Smooth viseme transitions: close IMMEDIATELY on silence pauses, hold open shapes >= 65ms so lips glide smoothly
     const nowMs = performance.now();
-    if (!playing) {
+    if (!playing || isSilentPause) {
       lastViseme = 'C';
       lastVisemeAt = nowMs;
+      viseme = 'C';
     } else if (viseme !== lastViseme) {
       if (nowMs - lastVisemeAt >= 65) {
         lastViseme = viseme;
