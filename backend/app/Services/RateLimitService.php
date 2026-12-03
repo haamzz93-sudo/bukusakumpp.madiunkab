@@ -17,13 +17,58 @@ class RateLimitService
         }
     }
 
-    public function getClientKey(): string
+    private function getEnvValue(string $key): string
     {
-        $ip = $_SERVER['HTTP_CF_CONNECTING_IP']
+        $val = getenv($key);
+        if ($val !== false && $val !== '') {
+            return trim((string)$val);
+        }
+        $envPath = __DIR__ . '/../../.env';
+        if (file_exists($envPath)) {
+            $lines = @file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+            foreach ($lines as $line) {
+                if (str_starts_with(trim($line), '#') || !str_contains($line, '=')) {
+                    continue;
+                }
+                [$k, $v] = explode('=', $line, 2);
+                if (trim($k) === $key) {
+                    return trim($v, " \t\n\r\0\x0B\"'");
+                }
+            }
+        }
+        return '';
+    }
+
+    private function getClientIp(): string
+    {
+        return $_SERVER['HTTP_CF_CONNECTING_IP']
             ?? (isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0]) : null)
             ?? $_SERVER['REMOTE_ADDR']
             ?? 'unknown';
+    }
 
+    private function isDeveloperBypass(): bool
+    {
+        if (strtolower($this->getEnvValue('RATE_LIMIT_ENABLED')) === 'false') {
+            return true;
+        }
+        $ip = $this->getClientIp();
+        if (in_array($ip, ['127.0.0.1', '::1'], true)) {
+            return true;
+        }
+        $bypassList = $this->getEnvValue('RATE_LIMIT_BYPASS_IPS');
+        if ($bypassList !== '') {
+            $ips = array_map('trim', explode(',', $bypassList));
+            if (in_array($ip, $ips, true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function getClientKey(): string
+    {
+        $ip = $this->getClientIp();
         return substr(md5($ip . '_mpp_madiun'), 0, 16);
     }
 
@@ -63,6 +108,14 @@ class RateLimitService
      */
     public function checkAndConsumeChat(bool $countsTowardDaily = true): array
     {
+        if ($this->isDeveloperBypass()) {
+            return [
+                'allowed' => true,
+                'error' => null,
+                'remaining_daily' => 9999
+            ];
+        }
+
         $key = $this->getClientKey();
         $now = time();
         $data = $this->loadData();
@@ -115,6 +168,9 @@ class RateLimitService
      */
     public function canUseElevenLabs(): bool
     {
+        if ($this->isDeveloperBypass()) {
+            return true;
+        }
         $key = $this->getClientKey();
         $data = $this->loadData();
         $used = (int)($data[$key]['daily_elevenlabs'] ?? 0);
@@ -126,6 +182,9 @@ class RateLimitService
      */
     public function recordElevenLabsUsage(): void
     {
+        if ($this->isDeveloperBypass()) {
+            return;
+        }
         $key = $this->getClientKey();
         $data = $this->loadData();
         if (!isset($data[$key])) {
