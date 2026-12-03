@@ -14,10 +14,10 @@ export const BupatiVtuberWidget: React.FC = () => {
   // Preload expression frames so lip-sync & blinking have zero flicker
   useEffect(() => {
     const frames = [
-      '/avatar/bupati_vtuber.png',
-      '/avatar/bupati_vtuber_talk1.png',
-      '/avatar/bupati_vtuber_talk2.png',
-      '/avatar/bupati_vtuber_blink.png',
+      '/avatar/bupati_vtuber.png?v=3',
+      '/avatar/bupati_vtuber_talk1.png?v=3',
+      '/avatar/bupati_vtuber_talk2.png?v=3',
+      '/avatar/bupati_vtuber_blink.png?v=3',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -138,7 +138,7 @@ export const BupatiVtuberWidget: React.FC = () => {
         title="Tampilkan Karakter Bupati VTuber"
       >
         <img
-          src="/avatar/bupati_vtuber.png"
+          src="/avatar/bupati_vtuber.png?v=3"
           alt="Bupati Madiun"
           className="w-7 h-7 object-contain drop-shadow"
         />
@@ -215,15 +215,15 @@ export const BupatiVtuberWidget: React.FC = () => {
           src={
             isSpeaking
               ? mouthFrame === 2
-                ? '/avatar/bupati_vtuber_talk2.png'
+                ? '/avatar/bupati_vtuber_talk2.png?v=3'
                 : mouthFrame === 1
-                ? '/avatar/bupati_vtuber_talk1.png'
+                ? '/avatar/bupati_vtuber_talk1.png?v=3'
                 : isBlinking
-                ? '/avatar/bupati_vtuber_blink.png'
-                : '/avatar/bupati_vtuber.png'
+                ? '/avatar/bupati_vtuber_blink.png?v=3'
+                : '/avatar/bupati_vtuber.png?v=3'
               : isBlinking
-              ? '/avatar/bupati_vtuber_blink.png'
-              : '/avatar/bupati_vtuber.png'
+              ? '/avatar/bupati_vtuber_blink.png?v=3'
+              : '/avatar/bupati_vtuber.png?v=3'
           }
           alt="H. Hari Wuryanto — Bupati Madiun"
           draggable={false}
