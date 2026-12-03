@@ -60,6 +60,7 @@ use App\Services\GuardrailService;
 use App\Services\RagSearchService;
 use App\Services\Database;
 use App\Services\AudioService;
+use App\Services\RateLimitService;
 
 // Load environment variables from .env
 $envFile = __DIR__ . '/../.env';
@@ -281,6 +282,18 @@ if ($uri === '/api/tts' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
+    $rateLimiter = new RateLimitService();
+    $limitCheck = $rateLimiter->checkAndConsumeChat(false);
+    if (!$limitCheck['allowed']) {
+        http_response_code(429);
+        echo json_encode(['ok' => false, 'error' => $limitCheck['error']]);
+        exit();
+    }
+
+    if (mb_strlen($text) > 500) {
+        $text = mb_substr($text, 0, 500);
+    }
+
     $audioService = new AudioService();
     $audioUrl = $audioService->generateTts($text, $voice);
     if ($audioUrl) {
@@ -365,14 +378,28 @@ if ($uri === '/api/voice-chat' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
+    // Enforce per-user daily AI quota on voice-note RAG search
+    $rateLimiter = new RateLimitService();
+    $limitCheck = $rateLimiter->checkAndConsumeChat(true);
+    if (!$limitCheck['allowed']) {
+        http_response_code(429);
+        echo json_encode(['ok' => false, 'error' => $limitCheck['error']]);
+        exit();
+    }
+
     // Process RAG search using transcribed text
     $rag = new RagSearchService();
     $ragResponse = $rag->search($transcription);
     $ragResponse['transcription'] = $transcription;
 
-    // Generate output speech (id-ID-ArdiNeural)
+    // Generate output speech (prefer pre-generated 81 SOP cache first, then ElevenLabs)
     if (!empty($ragResponse['answer'])) {
-        $ragResponse['audio_url'] = $audioService->generateTts($ragResponse['answer']);
+        $preGenAudio = $audioService->findPreGeneratedSopAudio($transcription, $ragResponse['source_items'] ?? []);
+        if (!empty($preGenAudio)) {
+            $ragResponse['audio_url'] = $preGenAudio;
+        } else {
+            $ragResponse['audio_url'] = $audioService->generateTts($ragResponse['answer']);
+        }
     }
 
     echo json_encode($ragResponse);

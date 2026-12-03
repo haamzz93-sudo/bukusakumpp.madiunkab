@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Services\GuardrailService;
 use App\Services\RagSearchService;
 use App\Services\AudioService;
+use App\Services\RateLimitService;
 
 class ChatController
 {
@@ -42,6 +43,13 @@ class ChatController
             ]);
             return;
         }
+
+        // Cap input query length to prevent token abuse
+        if (mb_strlen($query) > 250) {
+            $query = mb_substr($query, 0, 250);
+        }
+
+        $rateLimiter = new RateLimitService();
 
         // Layer 0.1: Fast Sapaan & Salam (Greeting)
         $greeting = $this->guardrail->checkGreeting($query);
@@ -91,6 +99,17 @@ class ChatController
                 $outDomain['audio_url'] = $audioService->generateTts($outDomain['answer'], 'id-ID-ArdiNeural', 'out_of_domain');
             }
             echo json_encode($outDomain);
+            return;
+        }
+
+        // Enforce per-user daily AI token limit & per-minute anti-spam
+        $limitCheck = $rateLimiter->checkAndConsumeChat(true);
+        if (!$limitCheck['allowed']) {
+            http_response_code(429);
+            echo json_encode([
+                'ok' => false,
+                'error' => $limitCheck['error']
+            ]);
             return;
         }
 

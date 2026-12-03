@@ -248,7 +248,9 @@ class AudioService
         }
 
         // 1. Try ElevenLabs High-Fidelity Voice Cloning of Bapak Bupati Madiun (Real Human Executive Tone)
-        if ($this->tryGenerateElevenLabsSpeech($briefingText, $filePath)) {
+        $rateLimiter = new RateLimitService();
+        if ($rateLimiter->canUseElevenLabs() && $this->tryGenerateElevenLabsSpeech($briefingText, $filePath)) {
+            $rateLimiter->recordElevenLabsUsage();
             @copy($filePath, $publicFilePath);
             return "/api/audio/{$filename}";
         }
