@@ -613,12 +613,12 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
                     <div className="flex items-center gap-2">
                       <Cpu className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 font-display">
-                        Kuota Harian Anda
+                        Kuota Layanan Hari Ini
                       </span>
                     </div>
                     {quota.unlimited ? (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                        Developer · Unlimited
+                        Akses Penuh
                       </span>
                     ) : (
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -630,9 +630,9 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
                   {/* Bar 1: Chat Quota */}
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-medium text-slate-700 dark:text-slate-300">Pertanyaan Harian</span>
+                      <span className="font-medium text-slate-700 dark:text-slate-300">Tanya Jawab</span>
                       <span className="font-bold text-slate-900 dark:text-white font-mono">
-                        {quota.unlimited ? 'Tanpa Batas' : `Sisa ${quota.daily_chat_remaining} / ${quota.daily_chat_limit}`}
+                        {quota.unlimited ? 'Tersedia' : `Sisa ${quota.daily_chat_remaining} / ${quota.daily_chat_limit}`}
                       </span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -646,9 +646,9 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
                   {/* Bar 2: Voice Quota */}
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-medium text-slate-700 dark:text-slate-300">Suara Langsung Baru</span>
+                      <span className="font-medium text-slate-700 dark:text-slate-300">Panduan Suara</span>
                       <span className="font-bold text-slate-900 dark:text-white font-mono">
-                        {quota.unlimited ? 'Tanpa Batas' : `Sisa ${quota.daily_voice_remaining} / ${quota.daily_voice_limit}`}
+                        {quota.unlimited ? 'Tersedia' : `Sisa ${quota.daily_voice_remaining} / ${quota.daily_voice_limit}`}
                       </span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -660,7 +660,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
                   </div>
 
                   <p className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug">
-                    Kuota dicatat per IP di server (tidak kembali 0 saat refresh). Akses 81 layanan SOP & cache tetap <strong>gratis 0 kuota</strong>.
+                    Kuota diperbarui otomatis setiap pukul 00.00 WIB. Seluruh panduan layanan resmi di katalog tetap dapat diakses bebas.
                   </p>
                 </div>
               );
