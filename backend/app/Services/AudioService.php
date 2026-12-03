@@ -358,7 +358,21 @@ class AudioService
         }
 
         $res = json_decode($raw, true);
-        return $res['candidates'][0]['content']['parts'][0]['text'] ?? null;
+        $parts = $res['candidates'][0]['content']['parts'] ?? [];
+        if (empty($parts) || !is_array($parts)) {
+            return null;
+        }
+        $fullText = '';
+        foreach ($parts as $part) {
+            if (!empty($part['thought'])) {
+                continue;
+            }
+            if (isset($part['text']) && is_string($part['text'])) {
+                $fullText .= $part['text'];
+            }
+        }
+        $fullText = trim($fullText);
+        return $fullText !== '' ? $fullText : null;
     }
 
     /**
@@ -516,39 +530,45 @@ class AudioService
                 [
                     'parts' => [
                         [
-                            'text' => "Rangkum teks jawaban resmi berikut menjadi naskah narasi lisan yang RINGKAS, PADAT, dan TEPAT SASARAN (120-220 karakter) untuk dibacakan langsung sebagai narasi suara resmi:\n\n"
+                            'text' => "Rangkum teks jawaban resmi berikut menjadi naskah narasi lisan yang RINGKAS, UTUH, dan JELAS (180-320 karakter, 2-3 kalimat lengkap) untuk dibacakan langsung sebagai panduan suara resmi:\n\n"
                                     . "ATURAN MUTLAK:\n"
                                     . "1. Naskah lisan WAJIB 100% SINKRON dan SESUAI dengan INTI JAWABAN pada teks sumber di bawah. DILARANG KERAS mengarang nama layanan, berkas, atau hal lain yang tidak ada di teks sumber!\n"
                                     . "2. Jika teks sumber menjawab pertanyaan umum (misal: siapa presiden, jam operasional, lokasi gedung, sapaan), langsung bacakan inti jawabannya secara santun dan lugas.\n"
-                                    . "3. Jika teks sumber menjelaskan layanan perizinan/SOP, sebutkan nama layanan, syarat utama, dan biaya resminya secara ringkas.\n"
-                                    . "4. Tuliskan angka dalam kata ejaan lisan (misal: 'lima belas menit', 'tiga puluh ribu rupiah', 'nol rupiah atau gratis').\n"
-                                    . "5. Akhiri dengan santun (misal: 'Rincian lengkap dapat disimak pada teks panduan di layar. Terima kasih.') dan pastikan kalimat terakhir ditutup tanda titik (.).\n"
-                                    . "6. Dilarang menggunakan simbol markdown (*), dilarang menyertakan URL link, dan dilarang membuat kata pengantar. Langsung kalimat siap dibaca audio.\n\n"
-                                    . "Teks sumber jawaban:\n" . mb_substr($text, 0, 1500)
+                                    . "3. Jika teks sumber menjelaskan layanan perizinan/SOP, sebutkan nama layanan, 2-3 syarat utama, waktu layanan, dan biaya resminya secara ringkas dalam kalimat utuh.\n"
+                                    . "4. Tuliskan angka dalam kata ejaan lisan (misal: 'sepuluh ribu rupiah', 'tiga hari', 'tiga puluh ribu rupiah', 'gratis tanpa biaya'). DILARANG memotong kata atau menyingkat kalimat.\n"
+                                    . "5. Akhiri dengan kalimat utuh yang santun (misal: 'Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.') dan WAJIB ditutup tanda titik (.).\n"
+                                    . "6. Dilarang menggunakan simbol markdown (*), nomor daftar (1., 2., 3.), URL link, atau kata pengantar. Langsung kalimat mengalir siap dibaca audio.\n\n"
+                                    . "Teks sumber jawaban:\n" . mb_substr($text, 0, 2000)
                         ]
                     ]
                 ]
             ],
             'generationConfig' => [
                 'temperature' => 0.1,
-                'maxOutputTokens' => 300
+                'maxOutputTokens' => 800
             ]
         ];
 
-        $models = [$this->model, $this->fallbackModel, 'gemini-flash-latest'];
+        $models = ['gemini-flash-latest', $this->model, $this->fallbackModel];
         foreach ($models as $m) {
             $result = $this->callGeminiWithPayload($m, $payload);
             if (!empty($result)) {
                 $condensed = trim(preg_replace('/^["\']|["\']$/u', '', trim($result)));
                 $condensed = preg_replace('/[*#_`]+/', ' ', $condensed);
                 $condensed = trim(preg_replace('/\s+/', ' ', $condensed));
-                if (!empty($condensed) && mb_strlen($condensed) > 20) {
-                    // Check if truncated at the end
+                if (!empty($condensed) && mb_strlen($condensed) > 40) {
+                    // Check if truncated at the end (only split on real sentence periods, never list numbers like 3.)
                     $lastChar = mb_substr($condensed, -1);
                     if (!in_array($lastChar, ['.', '!', '?'])) {
-                        $lastPeriod = mb_strrpos($condensed, '.');
-                        if ($lastPeriod !== false && $lastPeriod > 40) {
-                            $condensed = mb_substr($condensed, 0, $lastPeriod + 1);
+                        if (preg_match_all('/[a-zA-Z]\./u', $condensed, $matches, PREG_OFFSET_CAPTURE)) {
+                            $lastMatch = end($matches[0]);
+                            $bytePos = $lastMatch[1] + strlen($lastMatch[0]);
+                            $candidate = trim(substr($condensed, 0, $bytePos));
+                            if (mb_strlen($candidate) > 50) {
+                                $condensed = $candidate;
+                            } else {
+                                $condensed .= '.';
+                            }
                         } else {
                             $condensed .= '.';
                         }
@@ -561,16 +581,17 @@ class AudioService
             }
         }
 
-        // Fallback: rule-based summary strictly extracted from the actual text (first 1-2 sentences)
-        if (mb_strlen($clean) > 220) {
-            $cutoff = mb_strrpos(mb_substr($clean, 0, 220), '.');
-            if ($cutoff !== false && $cutoff > 60) {
-                return $this->formatForSpokenSpeech(mb_substr($clean, 0, $cutoff + 1) . ' Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.');
-            }
-            return $this->formatForSpokenSpeech(mb_substr($clean, 0, 180) . '... Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.');
+        // Safe fallback: never cut mid-word and never break on numbered list dots (1., 2., 3.)
+        $safeClean = preg_replace('/\b\d{1,2}\.\s*/u', '', $clean);
+        $safeClean = trim(preg_replace('/\s+/', ' ', $safeClean));
+        if (mb_strlen($safeClean) > 260) {
+            $slice = mb_substr($safeClean, 0, 260);
+            $lastSpace = mb_strrpos($slice, ' ');
+            $safeClean = ($lastSpace !== false && $lastSpace > 80) ? mb_substr($slice, 0, $lastSpace) : $slice;
+            $safeClean = rtrim($safeClean, " ,;:-") . '. Rincian selengkapnya dapat disimak pada teks panduan di layar. Terima kasih.';
         }
 
-        return $this->formatForSpokenSpeech($clean);
+        return $this->formatForSpokenSpeech($safeClean);
     }
 
     /**
