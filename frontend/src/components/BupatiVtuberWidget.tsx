@@ -11,12 +11,12 @@ export const BupatiVtuberWidget: React.FC = () => {
     return 1.0;
   });
 
-  // Preload transparent ElevenLabs HeyGen viseme frames (closed, half-open, wide-open)
+  // Preload transparent ElevenLabs HeyGen idle, blink & full speaking animation
   useEffect(() => {
     const frames = [
       '/avatar/bupati_heygen_idle.png?v=2',
-      '/avatar/bupati_heygen_half.png?v=1',
-      '/avatar/bupati_heygen_wide.png?v=1',
+      '/avatar/bupati_heygen_blink.png?v=1',
+      '/avatar/bupati_heygen_talk.webp?v=1',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -208,13 +208,13 @@ export const BupatiVtuberWidget: React.FC = () => {
           />
         )}
 
-        {/* Transparent ElevenLabs HeyGen Avatar 6 Character (Real-time 60fps Audio-Amplitude Viseme Sync) */}
+        {/* Transparent ElevenLabs HeyGen Avatar 6 Character (Full Talking + Blinking Animation) */}
         <img
           src={
-            isSpeaking && mouthFrame === 2
-              ? '/avatar/bupati_heygen_wide.png?v=1'
-              : isSpeaking && mouthFrame === 1
-              ? '/avatar/bupati_heygen_half.png?v=1'
+            isSpeaking
+              ? '/avatar/bupati_heygen_talk.webp?v=1'
+              : isBlinking
+              ? '/avatar/bupati_heygen_blink.png?v=1'
               : '/avatar/bupati_heygen_idle.png?v=2'
           }
           alt="H. Hari Wuryanto — Bupati Madiun"
