@@ -11,13 +11,11 @@ export const BupatiVtuberWidget: React.FC = () => {
     return 1.0;
   });
 
-  // Preload expression frames so lip-sync & blinking have zero flicker
+  // Preload transparent ElevenLabs HeyGen idle & speaking assets
   useEffect(() => {
     const frames = [
-      '/avatar/bupati_vtuber.png?v=5',
-      '/avatar/bupati_vtuber_talk1.png?v=5',
-      '/avatar/bupati_vtuber_talk2.png?v=5',
-      '/avatar/bupati_vtuber_blink.png?v=5',
+      '/avatar/bupati_heygen_idle.png?v=1',
+      '/avatar/bupati_heygen_talk.webp?v=1',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -137,7 +135,7 @@ export const BupatiVtuberWidget: React.FC = () => {
         title="Tampilkan Karakter Bupati VTuber"
       >
         <img
-          src="/avatar/bupati_vtuber.png?v=5"
+          src="/avatar/bupati_heygen_idle.png?v=1"
           alt="Bupati Madiun"
           className="w-7 h-7 object-contain drop-shadow"
         />
@@ -209,20 +207,12 @@ export const BupatiVtuberWidget: React.FC = () => {
           />
         )}
 
-        {/* Transparent PNG Character with VTuber Lip-Sync, Blinking & Speaking Motion */}
+        {/* Transparent ElevenLabs HeyGen Avatar 6 Character (Idle PNG + Real-Time Speaking WebP) */}
         <img
           src={
-            isSpeaking
-              ? mouthFrame === 2
-                ? '/avatar/bupati_vtuber_talk2.png?v=5'
-                : mouthFrame === 1
-                ? '/avatar/bupati_vtuber_talk1.png?v=5'
-                : isBlinking
-                ? '/avatar/bupati_vtuber_blink.png?v=5'
-                : '/avatar/bupati_vtuber.png?v=5'
-              : isBlinking
-              ? '/avatar/bupati_vtuber_blink.png?v=5'
-              : '/avatar/bupati_vtuber.png?v=5'
+            isSpeaking && audioLevel >= 0.06
+              ? '/avatar/bupati_heygen_talk.webp?v=1'
+              : '/avatar/bupati_heygen_idle.png?v=1'
           }
           alt="H. Hari Wuryanto — Bupati Madiun"
           draggable={false}
