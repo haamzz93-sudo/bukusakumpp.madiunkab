@@ -12,15 +12,14 @@ export const BupatiVtuberWidget: React.FC = () => {
     return 1.0;
   });
 
-  // Preload all genuine ElevenLabs HeyGen Avatar 6 viseme frames (C, A, O, I, E + Blink)
+  // Preload all clean 2D Nano Banana VTuber viseme frames (Idle/C, Blink, A, O, E/I)
   useEffect(() => {
     const frames = [
-      '/avatar/bupati_heygen_idle.png?v=2',
-      '/avatar/bupati_heygen_blink.png?v=2',
-      '/avatar/bupati_viseme_A.png?v=3',
-      '/avatar/bupati_viseme_O.png?v=3',
-      '/avatar/bupati_viseme_I.png?v=3',
-      '/avatar/bupati_viseme_E.png?v=3',
+      '/avatar/bupati_2d_idle.png?v=1',
+      '/avatar/bupati_2d_blink.png?v=1',
+      '/avatar/bupati_2d_viseme_A.png?v=1',
+      '/avatar/bupati_2d_viseme_O.png?v=1',
+      '/avatar/bupati_2d_viseme_E.png?v=1',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -206,20 +205,18 @@ export const BupatiVtuberWidget: React.FC = () => {
           />
         )}
 
-        {/* Transparent ElevenLabs HeyGen Avatar 6 Character (Live 60fps A-I-U-E-O Viseme Sync + Natural Blink) */}
+        {/* Transparent 2D Live2D-style Bupati Character (60fps A-I-U-E-O Viseme Sync + Natural Blink) */}
         <img
           src={
             isSpeaking && viseme === 'A'
-              ? '/avatar/bupati_viseme_A.png?v=3'
+              ? '/avatar/bupati_2d_viseme_A.png?v=1'
               : isSpeaking && viseme === 'O'
-              ? '/avatar/bupati_viseme_O.png?v=3'
-              : isSpeaking && viseme === 'I'
-              ? '/avatar/bupati_viseme_I.png?v=3'
-              : isSpeaking && viseme === 'E'
-              ? '/avatar/bupati_viseme_E.png?v=3'
+              ? '/avatar/bupati_2d_viseme_O.png?v=1'
+              : isSpeaking && (viseme === 'E' || viseme === 'I')
+              ? '/avatar/bupati_2d_viseme_E.png?v=1'
               : isBlinking
-              ? '/avatar/bupati_heygen_blink.png?v=2'
-              : '/avatar/bupati_heygen_idle.png?v=2'
+              ? '/avatar/bupati_2d_blink.png?v=1'
+              : '/avatar/bupati_2d_idle.png?v=1'
           }
           alt="H. Hari Wuryanto — Bupati Madiun"
           draggable={false}
