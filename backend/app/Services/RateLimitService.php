@@ -5,9 +5,9 @@ namespace App\Services;
 class RateLimitService
 {
     private string $storageDir;
-    private int $maxChatPerDay = 15;
-    private int $maxRequestsPerMinute = 4;
-    private int $maxElevenLabsPerDay = 8;
+    private int $maxChatPerDay = 60;
+    private int $maxRequestsPerMinute = 12;
+    private int $maxElevenLabsPerDay = 20;
 
     public function __construct()
     {
