@@ -112,7 +112,7 @@ class AudioService
                     $item = $sopMap[$cleanName];
                     $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
                     if (file_exists($pubFile) && filesize($pubFile) > 1024) {
-                        return $item['audio_url'];
+                        return $item['audio_url'] . '?v=2';
                     }
                 }
 
@@ -139,7 +139,7 @@ class AudioService
                 if ($key === $qLower || $tLower === $qLower) {
                     $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
                     if (file_exists($pubFile) && filesize($pubFile) > 1024) {
-                        return $item['audio_url'];
+                        return $item['audio_url'] . '?v=2';
                     }
                 }
             }

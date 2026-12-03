@@ -258,7 +258,7 @@ if (str_starts_with($uri, '/api/audio/')) {
         header('Content-Type: audio/mpeg');
         header('Content-Length: ' . filesize($filepath));
         header('Accept-Ranges: bytes');
-        header('Cache-Control: public, max-age=86400');
+        header('Cache-Control: public, max-age=300, must-revalidate');
         readfile($filepath);
         exit();
     }
