@@ -542,6 +542,10 @@ class AudioService
             $text = preg_replace($pat, $rep, $text);
         }
 
+        // Prevent accidental repeated words/phrases (e.g. "gratis gratis", "seratus persen seratus persen")
+        $text = preg_replace('/\b(gratis|seratus persen|langsung terbit|rupiah)\s+\1\b/iu', '$1', $text);
+        $text = preg_replace('/\s+/', ' ', $text);
+
         $text = trim($text);
         if (!empty($text)) {
             $last = mb_substr($text, -1);

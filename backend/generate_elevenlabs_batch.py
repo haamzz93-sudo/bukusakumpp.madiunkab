@@ -55,11 +55,11 @@ if not API_KEY or not VOICE_ID:
 TOUR_SCRIPTS = [
     ("tour_auto_1_intro.mp3", "Halo, selamat datang di Buku Saku Digital Mal Pelayanan Publik Kabupaten Madiun. Saya adalah asisten suara resmi Anda. Mari kita lihat seluruh fitur layanan di web ini secara otomatis."),
     ("tour_auto_2_search.mp3", "Pertama, pada kolom pencarian ini, Anda dapat menanyakan persyaratan izin atau alur layanan cukup dengan mengetik atau berbicara langsung lewat tombol pesan suara."),
-    ("tour_auto_3_chatdemo.mp3", "Berikut adalah contoh hasil jawaban resmi. Sistem langsung menyajikan rangkuman standar pelayanan yang akurat, lengkap dengan pemutar pesan suara resmi M P P."),
+    ("tour_auto_3_chatdemo.mp3", "Berikut adalah contoh hasil jawaban resmi. Sistem langsung menyajikan rangkuman standar pelayanan yang akurat, lengkap dengan pemutar pesan suara resmi Mal Pelayanan Publik."),
     ("tour_auto_4_stats.mp3", "Kedua, empat indikator ini menjamin lebih dari delapan puluh layanan resmi, seratus persen gratis tanpa perantara, dapat diakses dua puluh empat jam dengan respon cepat."),
     ("tour_auto_5_katalog.mp3", "Ketiga, ini adalah katalog resmi seluruh izin berusaha dan perizinan kependudukan. Dilengkapi filter instansi dan tombol cek detail dokumen persyaratan."),
     ("tour_auto_6_klaster.mp3", "Keempat, Anda dapat menjelajahi basis pengetahuan per klaster untuk melihat pertanyaan populer seputar izin usaha, pajak daerah, hingga administrasi kependudukan."),
-    ("tour_auto_7_kontak.mp3", "Kelima, jika membutuhkan konsultasi atau verifikasi berkas langsung, alamat gedung M P P, telepon kantor, dan WhatsApp Helpdesk resmi siap membantu Anda."),
+    ("tour_auto_7_kontak.mp3", "Kelima, jika membutuhkan konsultasi atau verifikasi berkas langsung, alamat gedung Mal Pelayanan Publik, telepon kantor, dan WhatsApp Helpdesk resmi siap membantu Anda."),
     ("tour_auto_8_finish.mp3", "Terakhir, tombol WhatsApp dan tombol pesan suara selalu melayang di kanan bawah untuk kemudahan akses Anda. Panduan selesai, selamat memanfaatkan layanan kami! Terima kasih."),
 ]
 
@@ -69,37 +69,69 @@ def clean_for_speech(text: str) -> str:
     text = re.sub(r'[*#_`\[\]\(\)\{\}\<\>\"\']+', ' ', text)
 
     replacements = [
-        (r'\bKBLI\s*56303\b', 'KBLI lima enam tiga nol tiga'),
-        (r'\bOSS[-\s]*RBA\b', 'O S S R B A'),
-        (r'\bOSS\b', 'O S S'),
-        (r'\bNIB\b', 'N I B'),
-        (r'\bSKCK\b', 'S K C K'),
-        (r'\bMPP\b', 'M P P'),
-        (r'\bDPMPTSP\b', 'D P M P T S P'),
-        (r'\bBPHTB\b', 'B P H T B'),
-        (r'\bPBB[-\s]*P2\b', 'P B B P 2'),
-        (r'\bSPPT\b', 'S P P T'),
-        (r'\bKTP[-\s]*el\b', 'K T P elektronik'),
-        (r'\bKTP\b', 'K T P'),
-        (r'\bKK\b', 'Kartu Keluarga'),
-        (r'\bKIA\b', 'K I A'),
-        (r'\bIKD\b', 'I K D'),
-        (r'\bNPWP\b', 'N P W P'),
-        (r'\bNPWPD\b', 'N P W P D'),
+        (r'\bKBLI\s*56303\b', 'ka-bé-èl-i lima enam tiga nol tiga'),
+        (r'\bKBLI\b', 'ka-bé-èl-i'),
+        (r'\bOSS[-\s]*RBA\b', 'o-ès-ès èr-bé-a'),
+        (r'\bOSS\b', 'o-ès-ès'),
+        (r'\bNIB\b', 'èn-i-bé'),
+        (r'\bSKCK\b', 'ès-ka-cé-ka'),
+        (r'\bMPP\b', 'Mal Pelayanan Publik'),
+        (r'\bDPMPTSP\b', 'dé-pé-èm-pé-té-ès-pé'),
+        (r'\bBPHTB\b', 'bé-pé-ha-té-bé'),
+        (r'\bPBB[-\s]*P2\b', 'pé-bé-bé pé dua'),
+        (r'\bSPPT\b', 'ès-pé-pé-té'),
+        (r'\bKTP[-\s]*el\b', 'ka-té-pé elektronik'),
+        (r'\bKTP\b', 'ka-té-pé'),
+        (r'\bKK\b', 'kartu keluarga'),
+        (r'\bKIA\b', 'ka-i-a'),
+        (r'\bIKD\b', 'i-ka-dé'),
+        (r'\bNPWP\b', 'èn-pé-wé-pé'),
+        (r'\bNPWPD\b', 'èn-pé-wé-pé-dé'),
         (r'\bHT[-\s]*el\b', 'Hak Tanggungan elektronik'),
-        (r'\bPTSL\b', 'P T S L'),
-        (r'\bSKPT\b', 'S K P T'),
-        (r'\bSIM\s*A\b', 'S I M A'),
-        (r'\bSIM\s*C\b', 'S I M C'),
-        (r'\bSIM\b', 'S I M'),
-        (r'\bCDOB\b', 'C D O B'),
-        (r'\bCPKB\b', 'C P K B'),
-        (r'\bCPOBAB\b', 'C P O B A B'),
-        (r'\bIP[-\s]*CPPOB\b', 'I P C P P O B'),
-        (r'\bBPOM\b', 'B P O M'),
-        (r'\bLoka\s*POM\b', 'B P O M'),
+        (r'\bPTSL\b', 'pé-té-ès-èl'),
+        (r'\bSKPT\b', 'ès-ka-pé-té'),
+        (r'\bSIM\s*A\b', 'sim a'),
+        (r'\bSIM\s*C\b', 'sim cé'),
+        (r'\bSIM\b', 'sim'),
+        (r'\bCDOB\b', 'cé-dé-o-bé'),
+        (r'\bCPKB\b', 'cé-pé-ka-bé'),
+        (r'\bCPOBAB\b', 'cé-pé-o-bé-a-bé'),
+        (r'\bIP[-\s]*CPPOB\b', 'i-pé cé-pé-pé-o-bé'),
+        (r'\bSPP[-\s]*IRT\b', 'ès-pé-pé i-èr-té'),
+        (r'\bKKPR\b', 'ka-ka-pé-èr'),
+        (r'\bPBG\b', 'pé-bé-gé'),
+        (r'\bSLF\b', 'ès-èl-èf'),
+        (r'\bSIPB\b', 'sip-bé'),
+        (r'\bSIPP\b', 'sip-pé'),
+        (r'\bSIP\b', 'sip'),
+        (r'\bBPOM\b', 'bé-pom'),
+        (r'\bLoka\s*POM\b', 'bé-pom'),
+        (r'\bPDAM\b', 'pé-dé-a-èm'),
+        (r'\bBPJS\b', 'bé-pé-jé-ès'),
+        (r'\bPBPU\b', 'pé-bé-pé-u'),
+        (r'\bFKTP\b', 'èf-ka-té-pé'),
+        (r'\bBPU\b', 'bé-pé-u'),
+        (r'\bJHT\b', 'jé-ha-té'),
+        (r'\bJMO\b', 'jé-èm-o'),
+        (r'\bJKK\b', 'jé-ka-ka'),
+        (r'\bJP\b', 'jé-pé'),
+        (r'\bAK[-\s]*1\b', 'a-ka satu'),
+        (r'\bCPMI\b', 'cé-pé-èm-i'),
+        (r'\bSPPL\b', 'ès-pé-pé-èl'),
+        (r'\bUKL[-\s]*UPL\b', 'u-ka-èl u-pé-èl'),
+        (r'\bNJOP\b', 'èn-jé-o-pé'),
+        (r'\bSTTS\b', 'ès-té-té-ès'),
+        (r'\bSKP\b', 'ès-ka-pé'),
+        (r'\bSPT\b', 'ès-pé-té'),
+        (r'\bPBJT\b', 'pé-bé-jé-té'),
+        (r'\bETLE\b', 'èt-lé'),
+        (r'\bSKTLK\b', 'ès-ka-té-èl-ka'),
+        (r'\bSKPWNI\b', 'ès-ka-pé-wé-èn-i'),
+        (r'\bWNI\b', 'wé-èn-i'),
+        (r'\bKUA\b', 'ka-u-a'),
         (r'\bDisdukcapil\b', 'Dinas Kependudukan dan Pencatatan Sipil'),
-        (r'\bATR[/]BPN\b', 'Kantor Pertanahan A T R B P N'),
+        (r'\bATR[/]BPN\b', 'Kantor Pertanahan A-T-R B-P-N'),
+        (r'\bLangsung\s+Terbit\s*\(?\s*0\s*menit[^)]*\)?', 'langsung terbit dalam nol menit'),
         (r'\b0\s*menit\b', 'langsung terbit atau nol menit'),
         (r'\b1\s*hari\b', 'satu hari kerja'),
         (r'\b2\s*hari\b', 'dua hari kerja'),
@@ -110,14 +142,14 @@ def clean_for_speech(text: str) -> str:
         (r'\b15\s*menit\b', 'lima belas menit'),
         (r'\b20\s*menit\b', 'dua puluh menit'),
         (r'\b30\s*menit\b', 'tiga puluh menit'),
-        (r'\bRp\.?\s*0\b', 'gratis seratus persen tanpa biaya retribusi'),
-        (r'\bGratis\b', 'gratis seratus persen'),
+        (r'\bRp\.?\s*0\b', 'gratis tanpa biaya retribusi'),
+        (r'\bGratis\b', 'gratis'),
         (r'\bRp\.?\s*10\.?000\b', 'sepuluh ribu rupiah'),
         (r'\bRp\.?\s*30\.?000\b', 'tiga puluh ribu rupiah'),
         (r'\bRp\.?\s*50\.?000\b', 'lima puluh ribu rupiah'),
         (r'\bRp\.?\s*75\.?000\b', 'tujuh puluh lima ribu rupiah'),
         (r'\bRp\.?\s*80\.?000\b', 'delapan puluh ribu rupiah'),
-        (r'\bPNBP\b', 'P N B P resmi'),
+        (r'\bPNBP\b', 'pé-èn-bé-pé resmi'),
         (r'\bs\/d\b', 'sampai dengan'),
         (r'\bdll\b', 'dan lain-lain'),
         (r'\s+', ' ')
@@ -126,6 +158,9 @@ def clean_for_speech(text: str) -> str:
     for pat, rep in replacements:
         text = re.sub(pat, rep, text, flags=re.IGNORECASE)
 
+    # Deduplicate any repeated words/phrases
+    text = re.sub(r'\b(gratis|seratus persen|langsung terbit|rupiah)\s+\1\b', r'\1', text, flags=re.IGNORECASE)
+    text = re.sub(r'\s+', ' ', text)
     return text.strip()
 
 
@@ -159,11 +194,12 @@ def build_sop_script(item: dict) -> str:
 
     req_phrase = ", ".join(cleaned_reqs) if cleaned_reqs else "dokumen pendukung terkait"
 
-    waktu = clean_for_speech(item.get("waktuPelayanan", "cepat sesuai standar pelayanan").strip())
-    biaya = item.get("biaya", "gratis tanpa biaya").split("•")[0].split("(")[0].strip()
-    biaya = clean_for_speech(biaya)
-    if not biaya or "0" in biaya or "gratis" in biaya.lower():
+    waktu = item.get("waktuPelayanan", "cepat sesuai standar pelayanan").strip()
+    biaya_raw = item.get("biaya", "gratis tanpa biaya").split("•")[0].split("(")[0].strip()
+    if not biaya_raw or "0" in biaya_raw or "gratis" in biaya_raw.lower():
         biaya = "gratis seratus persen tanpa pungutan liar"
+    else:
+        biaya = biaya_raw
 
     script = (
         f"Halo Bapak dan Ibu warga Kabupaten Madiun. "
@@ -181,9 +217,9 @@ def call_elevenlabs(text: str) -> bytes:
         "text": text,
         "model_id": "eleven_multilingual_v2",
         "voice_settings": {
-            "stability": 0.55,
+            "stability": 0.62,
             "similarity_boost": 0.85,
-            "style": 0.15,
+            "style": 0.10,
             "use_speaker_boost": True
         }
     }

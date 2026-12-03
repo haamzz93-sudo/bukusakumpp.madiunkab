@@ -238,15 +238,20 @@ export const BupatiVtuberWidget: React.FC = () => {
         />
 
         {/* Compact Floating Nameplate */}
-        <div className="mt-[-10px] relative z-10 px-2.5 py-1 rounded-full bg-slate-950/85 border border-emerald-400/40 backdrop-blur-md shadow-lg flex items-center gap-1.5">
+        <div className="mt-[-10px] relative z-10 px-3 py-1 rounded-2xl bg-slate-950/90 border border-emerald-400/40 backdrop-blur-md shadow-lg flex items-center gap-2">
           <span
-            className={`w-2 h-2 rounded-full ${
+            className={`w-2 h-2 rounded-full shrink-0 ${
               isSpeaking ? 'bg-emerald-400 animate-ping' : 'bg-emerald-500'
             }`}
           />
-          <span className="text-[10px] font-bold text-white whitespace-nowrap">
-            Bupati Madiun
-          </span>
+          <div className="flex flex-col leading-tight">
+            <span className="text-[10px] sm:text-[11px] font-bold text-white whitespace-nowrap">
+              H. Hari Wuryanto, S.H., M.Ak.
+            </span>
+            <span className="text-[8.5px] font-semibold text-emerald-300 whitespace-nowrap">
+              Bupati Madiun
+            </span>
+          </div>
           {isSpeaking && (
             <div className="flex items-end gap-0.5 h-2.5 ml-0.5">
               <span className="w-0.5 bg-emerald-400 rounded-full animate-[bounce_0.5s_infinite_0ms] h-2" />
