@@ -39,10 +39,21 @@ class AudioService
     }
 
     /**
-     * Check if inquiry matches a pre-generated SOP audio file (Zero token / Zero credit cost)
+     * Check if inquiry genuinely matches a pre-generated SOP audio file (Zero token / Zero credit cost)
      */
     public function findPreGeneratedSopAudio(?string $query, ?array $sourceItems = []): ?string
     {
+        if (empty($query)) {
+            return null;
+        }
+
+        $qLower = mb_strtolower(trim($query));
+
+        // Guard: Never hijack general/non-SOP questions (e.g. "siapa presiden", "jam buka", "alamat")
+        if (preg_match('/(siapa\s+presiden|siapa\s+bupati|siapa\s+wakil|jam\s+buka|jam\s+operasional|alamat\s+mpp|lokasi\s+mpp|halo|selamat\s+pagi|assalamualaikum)/iu', $qLower)) {
+            return null;
+        }
+
         $mapFile = __DIR__ . '/../../storage/sop_audio_map.json';
         if (!file_exists($mapFile)) {
             return null;
@@ -57,14 +68,43 @@ class AudioService
             return null;
         }
 
-        // 1. Check against source item names from RAG
+        // Extract meaningful keywords from user query
+        $rawTokens = preg_split('/[^\p{L}\p{N}]+/u', $qLower, -1, PREG_SPLIT_NO_EMPTY);
+        $stopWords = [
+            'apa', 'saja', 'syarat', 'syaratnya', 'cara', 'bagaimana', 'gimana', 'alur',
+            'izin', 'perizinan', 'pelayanan', 'penerbitan', 'pengurusan', 'urus', 'mengurus',
+            'bikin', 'buat', 'membuat', 'daftar', 'mendaftar', 'di', 'ke', 'dari', 'dan',
+            'yang', 'untuk', 'madiun', 'kabupaten', 'buku', 'saku', 'mpp', 'mau', 'bisa',
+            'tolong', 'tanya', 'berkas', 'dokumen', 'berapa', 'biaya', 'lama', 'waktu',
+            'saat', 'ini', 'sekarang', 'siapa', 'dimana', 'kapan', 'terbaru', 'resmi'
+        ];
+        $queryKeywords = array_values(array_filter($rawTokens, fn($t) => !in_array($t, $stopWords) && mb_strlen($t) >= 2));
+
+        // Must have at least 1 meaningful domain keyword to match an SOP
+        if (empty($queryKeywords)) {
+            return null;
+        }
+
+        // Helper to verify that the matched SOP item actually shares keywords with the user's query
+        $matchesQuery = function (array $item) use ($queryKeywords): bool {
+            $haystack = mb_strtolower(($item['title'] ?? '') . ' ' . ($item['slug'] ?? ''));
+            $hits = 0;
+            foreach ($queryKeywords as $kw) {
+                if (str_contains($haystack, $kw)) {
+                    $hits++;
+                }
+            }
+            return $hits >= 1;
+        };
+
+        // 1. Check against source item names from RAG (ONLY if query also matches that SOP!)
         if (!empty($sourceItems) && is_array($sourceItems)) {
             foreach ($sourceItems as $src) {
                 $rawName = mb_strtolower(trim($src['name'] ?? ''));
                 $cleanName = preg_replace('/^(standar pelayanan|dokumen regulasi|izin|pelayanan|penerbitan)\s*:\s*/iu', '', $rawName);
                 $cleanName = trim($cleanName);
 
-                if (isset($sopMap[$cleanName])) {
+                if (isset($sopMap[$cleanName]) && $matchesQuery($sopMap[$cleanName])) {
                     $item = $sopMap[$cleanName];
                     $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
                     if (file_exists($pubFile) && filesize($pubFile) > 1024) {
@@ -72,14 +112,15 @@ class AudioService
                     }
                 }
 
-                // Check slug matches or title containment
                 foreach ($sopMap as $key => $item) {
                     if (isset($item['title'])) {
                         $itemTitle = mb_strtolower($item['title']);
                         if (!empty($cleanName) && (str_contains($cleanName, $itemTitle) || str_contains($itemTitle, $cleanName))) {
-                            $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
-                            if (file_exists($pubFile) && filesize($pubFile) > 1024) {
-                                return $item['audio_url'];
+                            if ($matchesQuery($item)) {
+                                $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
+                                if (file_exists($pubFile) && filesize($pubFile) > 1024) {
+                                    return $item['audio_url'];
+                                }
                             }
                         }
                     }
@@ -87,17 +128,14 @@ class AudioService
             }
         }
 
-        // 2. Check query keywords against sopMap
-        if (!empty($query)) {
-            $qLower = mb_strtolower(trim($query));
-            foreach ($sopMap as $key => $item) {
-                if (isset($item['title'])) {
-                    $tLower = mb_strtolower($item['title']);
-                    if ($key === $qLower || $tLower === $qLower) {
-                        $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
-                        if (file_exists($pubFile) && filesize($pubFile) > 1024) {
-                            return $item['audio_url'];
-                        }
+        // 2. Direct exact title/slug match
+        foreach ($sopMap as $key => $item) {
+            if (isset($item['title'])) {
+                $tLower = mb_strtolower($item['title']);
+                if ($key === $qLower || $tLower === $qLower) {
+                    $pubFile = __DIR__ . '/../../public' . $item['audio_url'];
+                    if (file_exists($pubFile) && filesize($pubFile) > 1024) {
+                        return $item['audio_url'];
                     }
                 }
             }
@@ -331,10 +369,8 @@ class AudioService
             return false;
         }
 
-        // Clean text for speech
-        $cleanText = preg_replace('/https?:\/\/\S+/', '', $text);
-        $cleanText = preg_replace('/[*#_`]+/', ' ', $cleanText);
-        $cleanText = trim(preg_replace('/\s+/', ' ', $cleanText));
+        // Clean & normalize text for natural Indonesian ElevenLabs speech
+        $cleanText = $this->formatForSpokenSpeech($text);
         if (mb_strlen($cleanText) > 600) {
             $cleanText = mb_substr($cleanText, 0, 597) . '...';
         }
@@ -344,9 +380,9 @@ class AudioService
             'text' => $cleanText,
             'model_id' => 'eleven_multilingual_v2',
             'voice_settings' => [
-                'stability' => 0.55,
+                'stability' => 0.62,
                 'similarity_boost' => 0.85,
-                'style' => 0.15,
+                'style' => 0.10,
                 'use_speaker_boost' => true
             ]
         ]);
@@ -462,17 +498,34 @@ class AudioService
         $text = preg_replace('/https?:\/\/\S+/', '', $text);
         $text = preg_replace('/[*#_`\[\]\(\)\{\}\<\>\"\']+/u', ' ', $text);
         
-        // Ejaan lisan angka & singkatan umum
+        // Ejaan lisan angka & singkatan umum (dioptimalkan untuk pelafalan Indonesia natural)
         $replacements = [
-            '/\bKBLI\s*56303\b/i' => 'KBLI lima enam tiga nol tiga',
-            '/\bOSS[-\s]*RBA\b/i' => 'O S S R B A',
-            '/\bOSS\b/i' => 'O S S',
-            '/\bNIB\b/i' => 'N I B',
-            '/\bSKCK\b/i' => 'S K C K',
-            '/\bMPP\b/i' => 'M P P',
-            '/\bDPMPTSP\b/i' => 'D P M P T S P',
-            '/\bBPHTB\b/i' => 'B P H T B',
-            '/\bPBB[-\s]*P2\b/i' => 'P B B P 2',
+            '/\bKBLI\s*56303\b/i' => 'ka-bé-èl-i lima enam tiga nol tiga',
+            '/\bKBLI\b/i' => 'ka-bé-èl-i',
+            '/\bOSS[-\s]*RBA\b/i' => 'o-ès-ès èr-bé-a',
+            '/\bOSS\b/i' => 'o-ès-ès',
+            '/\bNIB\b/i' => 'èn-i-bé',
+            '/\bSKCK\b/i' => 'ès-ka-cé-ka',
+            '/\bMPP\b/i' => 'Mal Pelayanan Publik',
+            '/\bDPMPTSP\b/i' => 'dé-pé-èm-pé-té-ès-pé',
+            '/\bBPHTB\b/i' => 'bé-pé-ha-té-bé',
+            '/\bPBB[-\s]*P2\b/i' => 'pé-bé-bé pé dua',
+            '/\bSPPT\b/i' => 'ès-pé-pé-té',
+            '/\bKTP[-\s]*el\b/i' => 'ka-té-pé elektronik',
+            '/\bKTP\b/i' => 'ka-té-pé',
+            '/\bKK\b/i' => 'kartu keluarga',
+            '/\bKIA\b/i' => 'ka-i-a',
+            '/\bIKD\b/i' => 'i-ka-dé',
+            '/\bNPWP\b/i' => 'èn-pé-wé-pé',
+            '/\bNPWPD\b/i' => 'èn-pé-wé-pé-dé',
+            '/\bSIM\s*A\b/i' => 'sim a',
+            '/\bSIM\s*C\b/i' => 'sim cé',
+            '/\bSIM\b/i' => 'sim',
+            '/\bBPOM\b/i' => 'bé-pom',
+            '/\bPNBP\b/i' => 'pé-èn-bé-pé resmi',
+            '/\bPDAM\b/i' => 'pé-dé-a-èm',
+            '/\bBPJS\b/i' => 'bé-pé-jé-ès',
+            '/\bAI\b/' => 'a-i',
             '/\b0\s*menit\b/i' => 'nol menit atau langsung terbit',
             '/\b15\s*menit\b/i' => 'lima belas menit',
             '/\bRp\.?\s*0\b/i' => 'nol rupiah atau gratis',
