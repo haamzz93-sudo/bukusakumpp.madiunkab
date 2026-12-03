@@ -28,6 +28,17 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 import { VoiceNotePlayer } from './VoiceNotePlayer';
 import { VoiceNoteRecorder } from './VoiceNoteRecorder';
 
+interface QuotaStatus {
+  unlimited: boolean;
+  daily_chat_used: number;
+  daily_chat_limit: number;
+  daily_chat_remaining: number;
+  daily_voice_used: number;
+  daily_voice_limit: number;
+  daily_voice_remaining: number;
+  reset_at: string;
+}
+
 interface ChatThreadProps {
   messages: ChatMessage[];
   currentQuery: string;
@@ -204,6 +215,24 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
   const [votes, setVotes] = useState<{ [key: string]: 'up' | 'down' }>({});
   const [localAudioUrls, setLocalAudioUrls] = useState<Record<string, string>>({});
   const [loadingSpeech, setLoadingSpeech] = useState<Record<string, boolean>>({});
+  const [quota, setQuota] = useState<QuotaStatus | null>(null);
+
+  // Fetch persistent server-side IP quota on mount and after every completed reply (does NOT reset on browser refresh)
+  useEffect(() => {
+    if (isLoading) return;
+    let active = true;
+    fetch('/api/quota', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.ok && data?.quota) {
+          setQuota(data.quota as QuotaStatus);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [messages.length, isLoading]);
 
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
@@ -563,8 +592,79 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
 
           </div>
 
-          {/* Right Column: Helpdesk & Escalation Sidebar (Mimicking AIDA sidebar) */}
+          {/* Right Column: Quota Diagram + Helpdesk Sidebar */}
           <div className="lg:col-span-4 space-y-4">
+
+            {/* Live Server-Side IP Quota Diagram Card */}
+            {quota && (() => {
+              const chatPct = quota.unlimited
+                ? 100
+                : Math.min(100, Math.round((quota.daily_chat_used / Math.max(1, quota.daily_chat_limit)) * 100));
+              const voicePct = quota.unlimited
+                ? 100
+                : Math.min(100, Math.round((quota.daily_voice_used / Math.max(1, quota.daily_voice_limit)) * 100));
+              const chatRemPct = quota.unlimited ? 100 : Math.max(0, 100 - chatPct);
+              const voiceRemPct = quota.unlimited ? 100 : Math.max(0, 100 - voicePct);
+              const barColor = (usedPct: number) =>
+                usedPct >= 85 ? 'bg-rose-500' : usedPct >= 60 ? 'bg-amber-500' : 'bg-emerald-500';
+              return (
+                <div className="rounded-2xl liquid-glass-sidebar p-4 space-y-3 shadow-lg border border-emerald-500/20 text-slate-900 dark:text-white">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Cpu className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 font-display">
+                        Kuota Harian Anda
+                      </span>
+                    </div>
+                    {quota.unlimited ? (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                        Developer · Unlimited
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        Reset {quota.reset_at}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Bar 1: Chat Quota */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-medium text-slate-700 dark:text-slate-300">Pertanyaan Harian</span>
+                      <span className="font-bold text-slate-900 dark:text-white font-mono">
+                        {quota.unlimited ? 'Tanpa Batas' : `Sisa ${quota.daily_chat_remaining} / ${quota.daily_chat_limit}`}
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${quota.unlimited ? 'bg-emerald-500' : barColor(chatPct)}`}
+                        style={{ width: `${chatRemPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Bar 2: Voice Quota */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-medium text-slate-700 dark:text-slate-300">Suara Langsung Baru</span>
+                      <span className="font-bold text-slate-900 dark:text-white font-mono">
+                        {quota.unlimited ? 'Tanpa Batas' : `Sisa ${quota.daily_voice_remaining} / ${quota.daily_voice_limit}`}
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${quota.unlimited ? 'bg-emerald-500' : barColor(voicePct)}`}
+                        style={{ width: `${voiceRemPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <p className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug">
+                    Kuota dicatat per IP di server (tidak kembali 0 saat refresh). Akses 81 layanan SOP & cache tetap <strong>gratis 0 kuota</strong>.
+                  </p>
+                </div>
+              );
+            })()}
             
             {/* Helpdesk Card with Clean Sleek Liquid Glass */}
             <div className="rounded-2xl liquid-glass-sidebar p-5 space-y-4 shadow-xl border border-emerald-500/20 text-slate-900 dark:text-white">

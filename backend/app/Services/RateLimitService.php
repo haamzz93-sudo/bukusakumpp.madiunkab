@@ -197,4 +197,40 @@ class RateLimitService
         $data[$key]['daily_elevenlabs'] = (int)($data[$key]['daily_elevenlabs'] ?? 0) + 1;
         $this->saveData($data);
     }
+
+    /**
+     * Return real-time server-side IP quota snapshot for UI display (persists across browser refreshes)
+     */
+    public function getQuotaStatus(): array
+    {
+        if ($this->isDeveloperBypass()) {
+            return [
+                'unlimited' => true,
+                'daily_chat_used' => 0,
+                'daily_chat_limit' => $this->maxChatPerDay,
+                'daily_chat_remaining' => 9999,
+                'daily_voice_used' => 0,
+                'daily_voice_limit' => $this->maxElevenLabsPerDay,
+                'daily_voice_remaining' => 9999,
+                'reset_at' => '00:00 WIB'
+            ];
+        }
+
+        $key = $this->getClientKey();
+        $data = $this->loadData();
+        $entry = $data[$key] ?? ['daily_chats' => 0, 'daily_elevenlabs' => 0];
+        $chatUsed = (int)($entry['daily_chats'] ?? 0);
+        $voiceUsed = (int)($entry['daily_elevenlabs'] ?? 0);
+
+        return [
+            'unlimited' => false,
+            'daily_chat_used' => $chatUsed,
+            'daily_chat_limit' => $this->maxChatPerDay,
+            'daily_chat_remaining' => max(0, $this->maxChatPerDay - $chatUsed),
+            'daily_voice_used' => $voiceUsed,
+            'daily_voice_limit' => $this->maxElevenLabsPerDay,
+            'daily_voice_remaining' => max(0, $this->maxElevenLabsPerDay - $voiceUsed),
+            'reset_at' => '00:00 WIB'
+        ];
+    }
 }

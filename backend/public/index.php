@@ -235,6 +235,17 @@ if ($uri === '/api/auth/password' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // 1. CHAT WITH AI & PDF RAG (Records Real Question to Database)
+if ($uri === '/api/quota' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    $rateLimiter = new RateLimitService();
+    echo json_encode([
+        'ok' => true,
+        'quota' => $rateLimiter->getQuotaStatus()
+    ]);
+    exit();
+}
+
 if ($uri === '/api/chat' || $uri === '/tanya/chat') {
     $rawInput = file_get_contents('php://input');
     $inputData = json_decode($rawInput, true) ?? [];

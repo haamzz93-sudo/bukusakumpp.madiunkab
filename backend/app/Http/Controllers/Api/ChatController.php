@@ -128,6 +128,7 @@ class ChatController
                 $response['audio_url'] = $audioService->generateTts($response['answer'], 'id-ID-ArdiNeural', $queryKey);
             }
         }
+        $response['quota'] = $rateLimiter->getQuotaStatus();
         echo json_encode($response);
     }
 }
