@@ -129,14 +129,23 @@ export function startVtuberAudioSync(audio: HTMLAudioElement | null, isActive: b
 
     let viseme: VisemeCode = 'C';
     if (playing) {
-      if (binding && level < 0.04) {
+      if (binding && level < 0.035) {
         // Real audio pause/silence -> close lips cleanly
         viseme = 'C';
-      } else if (timeline) {
-        viseme = lookupViseme(timeline, audio.currentTime);
+      } else if (timeline && timeline.length > 0) {
+        const lastEnd = timeline[timeline.length - 1][1];
+        const dur = Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : lastEnd;
+        const mappedTime = lastEnd > 1 && Math.abs(dur - lastEnd) > 1.5
+          ? audio.currentTime * (lastEnd / dur)
+          : audio.currentTime;
+        viseme = lookupViseme(timeline, mappedTime);
+        // Never freeze lips closed while real audio amplitude is actively speaking
+        if (viseme === 'C' && level >= 0.08) {
+          viseme = level >= 0.28 ? 'A' : level >= 0.16 ? 'O' : 'E';
+        }
       } else {
         // Fallback amplitude mapping when no timeline is available
-        viseme = level >= 0.25 ? 'A' : level >= 0.12 ? 'E' : 'C';
+        viseme = level >= 0.25 ? 'A' : level >= 0.15 ? 'O' : level >= 0.06 ? 'E' : 'C';
       }
     }
 

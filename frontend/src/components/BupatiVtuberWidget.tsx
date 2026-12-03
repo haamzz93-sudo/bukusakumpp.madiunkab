@@ -17,10 +17,10 @@ export const BupatiVtuberWidget: React.FC = () => {
     const frames = [
       '/avatar/bupati_heygen_idle.png?v=2',
       '/avatar/bupati_heygen_blink.png?v=2',
-      '/avatar/bupati_viseme_A.png?v=2',
-      '/avatar/bupati_viseme_O.png?v=2',
-      '/avatar/bupati_viseme_I.png?v=2',
-      '/avatar/bupati_viseme_E.png?v=2',
+      '/avatar/bupati_viseme_A.png?v=3',
+      '/avatar/bupati_viseme_O.png?v=3',
+      '/avatar/bupati_viseme_I.png?v=3',
+      '/avatar/bupati_viseme_E.png?v=3',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -210,13 +210,13 @@ export const BupatiVtuberWidget: React.FC = () => {
         <img
           src={
             isSpeaking && viseme === 'A'
-              ? '/avatar/bupati_viseme_A.png?v=2'
+              ? '/avatar/bupati_viseme_A.png?v=3'
               : isSpeaking && viseme === 'O'
-              ? '/avatar/bupati_viseme_O.png?v=2'
+              ? '/avatar/bupati_viseme_O.png?v=3'
               : isSpeaking && viseme === 'I'
-              ? '/avatar/bupati_viseme_I.png?v=2'
+              ? '/avatar/bupati_viseme_I.png?v=3'
               : isSpeaking && viseme === 'E'
-              ? '/avatar/bupati_viseme_E.png?v=2'
+              ? '/avatar/bupati_viseme_E.png?v=3'
               : isBlinking
               ? '/avatar/bupati_heygen_blink.png?v=2'
               : '/avatar/bupati_heygen_idle.png?v=2'
