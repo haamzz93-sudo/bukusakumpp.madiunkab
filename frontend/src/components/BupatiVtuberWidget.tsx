@@ -11,11 +11,12 @@ export const BupatiVtuberWidget: React.FC = () => {
     return 1.0;
   });
 
-  // Preload transparent ElevenLabs HeyGen idle & speaking assets
+  // Preload transparent ElevenLabs HeyGen viseme frames (closed, half-open, wide-open)
   useEffect(() => {
     const frames = [
       '/avatar/bupati_heygen_idle.png?v=2',
-      '/avatar/bupati_heygen_talk.webp?v=1',
+      '/avatar/bupati_heygen_half.png?v=1',
+      '/avatar/bupati_heygen_wide.png?v=1',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -61,9 +62,9 @@ export const BupatiVtuberWidget: React.FC = () => {
       setIsSpeaking(speaking);
       setAudioLevel(lvl);
 
-      if (!speaking || lvl < 0.08) {
+      if (!speaking || lvl < 0.06) {
         setMouthFrame(0);
-      } else if (lvl < 0.28) {
+      } else if (lvl < 0.22) {
         setMouthFrame(1);
       } else {
         setMouthFrame(2);
@@ -207,11 +208,13 @@ export const BupatiVtuberWidget: React.FC = () => {
           />
         )}
 
-        {/* Transparent ElevenLabs HeyGen Avatar 6 Character (Idle PNG + Real-Time Speaking WebP) */}
+        {/* Transparent ElevenLabs HeyGen Avatar 6 Character (Real-time 60fps Audio-Amplitude Viseme Sync) */}
         <img
           src={
-            isSpeaking && audioLevel >= 0.06
-              ? '/avatar/bupati_heygen_talk.webp?v=1'
+            isSpeaking && mouthFrame === 2
+              ? '/avatar/bupati_heygen_wide.png?v=1'
+              : isSpeaking && mouthFrame === 1
+              ? '/avatar/bupati_heygen_half.png?v=1'
               : '/avatar/bupati_heygen_idle.png?v=2'
           }
           alt="H. Hari Wuryanto — Bupati Madiun"
