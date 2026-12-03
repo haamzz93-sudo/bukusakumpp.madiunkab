@@ -14,7 +14,7 @@ export const BupatiVtuberWidget: React.FC = () => {
   // Preload transparent ElevenLabs HeyGen idle & speaking assets
   useEffect(() => {
     const frames = [
-      '/avatar/bupati_heygen_idle.png?v=1',
+      '/avatar/bupati_heygen_idle.png?v=2',
       '/avatar/bupati_heygen_talk.webp?v=1',
     ];
     frames.forEach((src) => {
@@ -135,7 +135,7 @@ export const BupatiVtuberWidget: React.FC = () => {
         title="Tampilkan Karakter Bupati VTuber"
       >
         <img
-          src="/avatar/bupati_heygen_idle.png?v=1"
+          src="/avatar/bupati_heygen_idle.png?v=2"
           alt="Bupati Madiun"
           className="w-7 h-7 object-contain drop-shadow"
         />
@@ -212,7 +212,7 @@ export const BupatiVtuberWidget: React.FC = () => {
           src={
             isSpeaking && audioLevel >= 0.06
               ? '/avatar/bupati_heygen_talk.webp?v=1'
-              : '/avatar/bupati_heygen_idle.png?v=1'
+              : '/avatar/bupati_heygen_idle.png?v=2'
           }
           alt="H. Hari Wuryanto — Bupati Madiun"
           draggable={false}
