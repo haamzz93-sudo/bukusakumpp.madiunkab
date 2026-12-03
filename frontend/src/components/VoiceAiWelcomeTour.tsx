@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Volume2, VolumeX, Pause, Play, AudioLines, ArrowUp, ArrowDown } from 'lucide-react';
+import { startVtuberAudioSync } from '../utils/vtuberAudioSync';
 
 export interface TourStep {
   id: string;
@@ -269,12 +270,7 @@ export const VoiceAiWelcomeTour: React.FC<VoiceAiWelcomeTourProps> = ({
   }, [safeStepIndex, isOpen, isMuted]);
 
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: isOpen && isPlaying && !isMuted } }));
-    return () => {
-      if (isOpen && isPlaying) {
-        window.dispatchEvent(new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: false } }));
-      }
-    };
+    return startVtuberAudioSync(audioRef.current, isOpen && isPlaying && !isMuted);
   }, [isOpen, isPlaying, isMuted]);
 
   const isScrollingRef = useRef(false);

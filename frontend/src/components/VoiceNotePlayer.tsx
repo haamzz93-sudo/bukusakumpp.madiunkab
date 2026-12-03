@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Volume2, VolumeX, Mic } from 'lucide-react';
 import { getApiBaseUrl } from '../services/apiConfig';
+import { startVtuberAudioSync } from '../utils/vtuberAudioSync';
 
 interface VoiceNotePlayerProps {
   audioUrl?: string;
@@ -39,17 +40,11 @@ export const VoiceNotePlayer: React.FC<VoiceNotePlayerProps> = ({
     return audioUrl;
   }, [audioUrl]);
 
-  // Broadcast speaking state to floating Bupati VTuber character
+  // Real-time Web Audio API vocal amplitude lip-sync for Bupati VTuber character
   useEffect(() => {
-    if (sender === 'assistant') {
-      window.dispatchEvent(new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: isPlaying } }));
-    }
-    return () => {
-      if (sender === 'assistant' && isPlaying) {
-        window.dispatchEvent(new CustomEvent('bupati-vtuber-speech', { detail: { isSpeaking: false } }));
-      }
-    };
-  }, [isPlaying, sender]);
+    if (sender !== 'assistant') return;
+    return startVtuberAudioSync(audioRef.current, isPlaying && !isMuted);
+  }, [isPlaying, isMuted, sender]);
 
   useEffect(() => {
     const audio = audioRef.current;

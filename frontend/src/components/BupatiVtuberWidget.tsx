@@ -14,10 +14,10 @@ export const BupatiVtuberWidget: React.FC = () => {
   // Preload expression frames so lip-sync & blinking have zero flicker
   useEffect(() => {
     const frames = [
-      '/avatar/bupati_vtuber.png?v=3',
-      '/avatar/bupati_vtuber_talk1.png?v=3',
-      '/avatar/bupati_vtuber_talk2.png?v=3',
-      '/avatar/bupati_vtuber_blink.png?v=3',
+      '/avatar/bupati_vtuber.png?v=4',
+      '/avatar/bupati_vtuber_talk1.png?v=4',
+      '/avatar/bupati_vtuber_talk2.png?v=4',
+      '/avatar/bupati_vtuber_blink.png?v=4',
     ];
     frames.forEach((src) => {
       const img = new Image();
@@ -46,31 +46,30 @@ export const BupatiVtuberWidget: React.FC = () => {
     };
   }, []);
 
-  // Natural lip-sync mouth movement while speaking
-  useEffect(() => {
-    if (!isSpeaking) {
-      setMouthFrame(0);
-      return;
-    }
-    const sequence: Array<0 | 1 | 2> = [1, 2, 1, 0, 2, 1, 2, 0];
-    let step = 0;
-    const interval = setInterval(() => {
-      step = (step + 1) % sequence.length;
-      setMouthFrame(sequence[step]);
-    }, 115);
-    return () => clearInterval(interval);
-  }, [isSpeaking]);
+  // Real-time Web Audio API amplitude lip-sync (closed on pauses, half-open on soft speech, wide on stressed vowels)
+  const [audioLevel, setAudioLevel] = useState(0);
 
   // Position from bottom-left (stored as left, bottom so it stays anchored on resize)
   const [pos, setPos] = useState<{ left: number; bottom: number }>({ left: 16, bottom: 16 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{ startX: number; startY: number; origLeft: number; origBottom: number } | null>(null);
 
-  // Listen to global audio playback events from VoiceNotePlayer & VoiceAiWelcomeTour
+  // Listen to global audio playback + vocal amplitude events from VoiceNotePlayer & VoiceAiWelcomeTour
   useEffect(() => {
     const handleSpeech = (e: Event) => {
-      const custom = e as CustomEvent<{ isSpeaking?: boolean }>;
-      setIsSpeaking(Boolean(custom.detail?.isSpeaking));
+      const custom = e as CustomEvent<{ isSpeaking?: boolean; level?: number }>;
+      const speaking = Boolean(custom.detail?.isSpeaking);
+      const lvl = typeof custom.detail?.level === 'number' ? custom.detail.level : 0;
+      setIsSpeaking(speaking);
+      setAudioLevel(lvl);
+
+      if (!speaking || lvl < 0.08) {
+        setMouthFrame(0);
+      } else if (lvl < 0.28) {
+        setMouthFrame(1);
+      } else {
+        setMouthFrame(2);
+      }
     };
     window.addEventListener('bupati-vtuber-speech', handleSpeech);
     return () => window.removeEventListener('bupati-vtuber-speech', handleSpeech);
@@ -215,22 +214,23 @@ export const BupatiVtuberWidget: React.FC = () => {
           src={
             isSpeaking
               ? mouthFrame === 2
-                ? '/avatar/bupati_vtuber_talk2.png?v=3'
+                ? '/avatar/bupati_vtuber_talk2.png?v=4'
                 : mouthFrame === 1
-                ? '/avatar/bupati_vtuber_talk1.png?v=3'
+                ? '/avatar/bupati_vtuber_talk1.png?v=4'
                 : isBlinking
-                ? '/avatar/bupati_vtuber_blink.png?v=3'
-                : '/avatar/bupati_vtuber.png?v=3'
+                ? '/avatar/bupati_vtuber_blink.png?v=4'
+                : '/avatar/bupati_vtuber.png?v=4'
               : isBlinking
-              ? '/avatar/bupati_vtuber_blink.png?v=3'
-              : '/avatar/bupati_vtuber.png?v=3'
+              ? '/avatar/bupati_vtuber_blink.png?v=4'
+              : '/avatar/bupati_vtuber.png?v=4'
           }
           alt="H. Hari Wuryanto — Bupati Madiun"
           draggable={false}
-          className={`w-full h-auto object-contain transition-all duration-300 ${
-            isSpeaking ? 'vtuber-speaking' : 'vtuber-idle'
+          className={`w-full h-auto object-contain transition-transform duration-150 ${
+            isSpeaking ? '' : 'vtuber-idle'
           }`}
           style={{
+            transform: isSpeaking ? `translateY(${(-audioLevel * 3).toFixed(1)}px)` : undefined,
             filter: isSpeaking
               ? 'drop-shadow(0 0 14px rgba(16, 185, 129, 0.55)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45))'
               : 'drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4))',
