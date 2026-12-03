@@ -39,9 +39,10 @@ class RateLimitService
         return '';
     }
 
-    private function getClientIp(): string
+    public function getClientIp(): string
     {
         return $_SERVER['HTTP_CF_CONNECTING_IP']
+            ?? $_SERVER['HTTP_X_REAL_IP']
             ?? (isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0]) : null)
             ?? $_SERVER['REMOTE_ADDR']
             ?? 'unknown';
@@ -58,9 +59,15 @@ class RateLimitService
         }
         $bypassList = $this->getEnvValue('RATE_LIMIT_BYPASS_IPS');
         if ($bypassList !== '') {
-            $ips = array_map('trim', explode(',', $bypassList));
-            if (in_array($ip, $ips, true)) {
-                return true;
+            $patterns = array_map('trim', explode(',', $bypassList));
+            foreach ($patterns as $pat) {
+                if ($pat === '') continue;
+                if ($ip === $pat) {
+                    return true;
+                }
+                if (str_ends_with($pat, '*') && str_starts_with($ip, rtrim($pat, '*'))) {
+                    return true;
+                }
             }
         }
         return false;
@@ -206,6 +213,7 @@ class RateLimitService
         if ($this->isDeveloperBypass()) {
             return [
                 'unlimited' => true,
+                'client_ip' => $this->getClientIp(),
                 'daily_chat_used' => 0,
                 'daily_chat_limit' => $this->maxChatPerDay,
                 'daily_chat_remaining' => 9999,
@@ -224,6 +232,7 @@ class RateLimitService
 
         return [
             'unlimited' => false,
+            'client_ip' => $this->getClientIp(),
             'daily_chat_used' => $chatUsed,
             'daily_chat_limit' => $this->maxChatPerDay,
             'daily_chat_remaining' => max(0, $this->maxChatPerDay - $chatUsed),
