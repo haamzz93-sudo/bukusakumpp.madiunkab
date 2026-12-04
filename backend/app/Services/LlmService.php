@@ -117,12 +117,11 @@ class LlmService
         $prompt = "Pertanyaan Pemohon: {$query}\n\nJawablah secara LENGKAP, JELAS, TUNTAS (jangan pernah terpotong), dan rapi berdasarkan standar pelayanan resmi Buku Saku MPP Kabupaten Madiun di atas:";
 
         $cascadeModels = array_values(array_unique([
-            $this->model,
-            $this->fallbackModel,
-            'gemini-2.5-flash-lite',
-            'gemini-2.5-flash',
+            'gemini-flash-lite-latest',
             'gemini-flash-latest',
-            'gemini-2.0-flash'
+            'gemini-3.5-flash-lite',
+            $this->model,
+            $this->fallbackModel
         ]));
 
         $response = null;
