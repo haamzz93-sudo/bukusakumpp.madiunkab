@@ -116,14 +116,22 @@ class LlmService
 
         $prompt = "Pertanyaan Pemohon: {$query}\n\nJawablah secara LENGKAP, JELAS, TUNTAS (jangan pernah terpotong), dan rapi berdasarkan standar pelayanan resmi Buku Saku MPP Kabupaten Madiun di atas:";
 
-        $response = $this->callGeminiApi($this->model, $systemInstruction, $prompt);
+        $cascadeModels = array_values(array_unique([
+            $this->model,
+            $this->fallbackModel,
+            'gemini-2.5-flash-lite',
+            'gemini-2.5-flash',
+            'gemini-flash-latest',
+            'gemini-2.0-flash'
+        ]));
 
-        if (!$response && $this->model !== $this->fallbackModel) {
-            $response = $this->callGeminiApi($this->fallbackModel, $systemInstruction, $prompt);
-        }
-
-        if (!$response) {
-            $response = $this->callGeminiApi('gemini-1.5-flash', $systemInstruction, $prompt);
+        $response = null;
+        foreach ($cascadeModels as $candidateModel) {
+            if (empty($candidateModel)) continue;
+            $response = $this->callGeminiApi($candidateModel, $systemInstruction, $prompt);
+            if (!empty($response)) {
+                break;
+            }
         }
 
         // Integrity Verification: Pastikan jawaban 100% utuh dan tidak terpotong di tengah bagian SOP

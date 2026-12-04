@@ -252,7 +252,21 @@ class RagSearchService
         }
 
         // Deterministic Fallback if LLM API is unavailable
-        $primaryChunk = $topChunks[0] ?? ($this->pages[3] ?? ['page' => 1, 'title' => 'Layanan MPP Kabupaten Madiun', 'agency' => 'DPMPTSP Kabupaten Madiun', 'content' => 'Informasi resmi layanan Mal Pelayanan Publik Kabupaten Madiun.']);
+        if (empty($topChunks)) {
+            $fallbackGeneral = "Mohon maaf, layanan **Buku Saku Mal Pelayanan Publik (MPP) Kabupaten Madiun** berfokus pada informasi perizinan berusaha, administrasi kependudukan, perpajakan daerah, dan standar pelayanan publik resmi di Kabupaten Madiun.\n\n"
+                . "Untuk pertanyaan di luar cakupan layanan MPP atau informasi terkini (seperti kurs mata uang dan berita umum), saat ini belum dapat ditampilkan. Silakan tanyakan seputar syarat, alur, waktu, atau biaya layanan di MPP Kabupaten Madiun, atau hubungi Helpdesk resmi kami melalui WhatsApp **0811-3778-776** (Senin – Jumat, pukul 08.00 – 15.00 WIB).";
+            return [
+                'ok' => true,
+                'layer' => 'docrag',
+                'via' => 'pdf-rag-offline',
+                'answer' => $fallbackGeneral,
+                'source_items' => [],
+                'related' => $this->generateRelatedQuestions($query, []),
+                'needs_human' => false
+            ];
+        }
+
+        $primaryChunk = $topChunks[0];
         $cleanContent = trim(preg_replace('/\s+/', ' ', $primaryChunk['content']));
         if (mb_strlen($cleanContent) > 1200) {
             $lastPeriod = mb_strrpos(mb_substr($cleanContent, 0, 1200), '.');
