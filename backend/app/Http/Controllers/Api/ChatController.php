@@ -122,6 +122,9 @@ class ChatController
             $sopRoute = $audioService->resolveSopAudioRoute($query, $response['source_items'] ?? []);
             if (!empty($sopRoute['audio_url'])) {
                 $response['audio_url'] = $sopRoute['audio_url'];
+            } elseif (($response['via'] ?? '') === 'pdf-rag-offline') {
+                // Never poison a real query's audio cache with an offline fallback response
+                $response['audio_url'] = $audioService->generateTts($response['answer'], 'id-ID-ArdiNeural', 'offline_fallback_v1');
             } else {
                 $cleanQ = mb_strtolower(trim($query));
                 $queryKey = $sopRoute['cache_key'] ?: ('q_' . substr(md5($cleanQ), 0, 16));
