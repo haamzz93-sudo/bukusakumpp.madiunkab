@@ -607,8 +607,8 @@ export const App: React.FC = () => {
           {/* Footer */}
           <ContactFooter />
 
-          {/* Floating Action Dock: Voice Note AI & Official WhatsApp */}
-          <div id="tour-floating-dock" className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
+          {/* Floating Action Dock: Voice Note & Official WhatsApp */}
+          <div id="tour-floating-dock" className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2 sm:gap-3">
             {/* Quick Floating Voice Note Button */}
             <VoiceNoteRecorder
               onSendVoice={(blob, sec) => handleVoiceSearch(blob, sec, false)}
@@ -621,11 +621,11 @@ export const App: React.FC = () => {
               href={`https://wa.me/${formattedWaNumber}?text=${encodeURIComponent('Halo Mal Pelayanan Publik (MPP) Kabupaten Madiun, saya butuh informasi perizinan.')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center group border border-white/50 shadow-emerald-950/40 cursor-pointer"
+              className="p-2.5 sm:p-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center group border border-white/50 shadow-emerald-950/40 cursor-pointer"
               title={`Chat WhatsApp Helpdesk MPP Madiun (${appSettings.whatsappNumber})`}
               aria-label="Chat WhatsApp Helpdesk MPP Madiun"
             >
-              <WhatsAppIcon size={30} className="text-white drop-shadow-sm" />
+              <WhatsAppIcon size={24} className="sm:w-[30px] sm:h-[30px] text-white drop-shadow-sm" />
             </a>
           </div>
 

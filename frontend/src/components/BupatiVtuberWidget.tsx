@@ -4,11 +4,14 @@ import type { VisemeCode } from '../utils/vtuberAudioSync';
 
 export const BupatiVtuberWidget: React.FC = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 640) return true;
+    return false;
+  });
   const [isBlinking, setIsBlinking] = useState(false);
   const [viseme, setViseme] = useState<VisemeCode>('C');
   const [zoom, setZoom] = useState<number>(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 640) return 0.75;
+    if (typeof window !== 'undefined' && window.innerWidth < 640) return 0.65;
     return 1.0;
   });
 

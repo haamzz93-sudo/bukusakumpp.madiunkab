@@ -261,11 +261,11 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
           onClick={startRecording}
           disabled={disabled}
           type="button"
-          className="p-3.5 rounded-full bg-slate-900/95 hover:bg-slate-800 text-emerald-400 border border-emerald-400/50 shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-emerald-950/50 disabled:opacity-50"
+          className="p-2.5 sm:p-3.5 rounded-full bg-slate-900/95 hover:bg-slate-800 text-emerald-400 border border-emerald-400/50 shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-emerald-950/50 disabled:opacity-50"
           title="Tanya Lewat Suara"
           aria-label="Tanya Lewat Suara"
         >
-          <Mic className="w-7 h-7 drop-shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
+          <Mic className="w-5 h-5 sm:w-7 sm:h-7 drop-shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
         </button>
 
         {/* Floating Tooltip */}
